@@ -9,7 +9,7 @@
 body { margin: 0; font: 14px system-ui, sans-serif; }
 img { max-width: 100%; }
 </style>
-<!-- build-2026-11-28a: loja, raridades e sorteio ponderado -->
+<!-- build-2026-11-28b: atalho da loja, raridade no visualizador, efeito de venda -->
 <title>Cartas de Meteoritos e Impactitos</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -146,8 +146,8 @@ h1 .g { color: var(--gold); }
 
 /* Carta em foco */
 .stage {
-  --fw: min(88vw, 480px, calc((100vh - 235px) * .714286));
-  --tvh: calc(100vh - 235px);
+  --fw: min(88vw, 480px, calc((100vh - 265px) * .714286));
+  --tvh: calc(100vh - 265px);
   position: fixed; inset: 0; z-index: 20;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
   padding-top: max(16px, env(safe-area-inset-top, 0px));
@@ -157,8 +157,8 @@ h1 .g { color: var(--gold); }
 }
 @supports (height: 100dvh) {
   .stage {
-    --fw: min(88vw, 480px, calc((100dvh - 235px) * .714286));
-    --tvh: calc(100dvh - 235px);
+    --fw: min(88vw, 480px, calc((100dvh - 265px) * .714286));
+    --tvh: calc(100dvh - 265px);
   }
 }
 .backdrop {
@@ -461,6 +461,13 @@ h1:focus { outline: none; }
 .scount { font: 600 .9rem var(--font-display); color: var(--gold); }
 .sellrow .btn { min-height: 44px; padding: 0 12px; font-size: .82rem; white-space: nowrap; }
 
+
+.rarityline { margin: 0 0 2px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; font-size: .88rem; color: var(--ink); text-align: center; }
+#lj-points { display: inline-block; }
+.sellfx { position: fixed; z-index: 40; pointer-events: none; font: 700 1.15rem var(--font-display); color: var(--gold); text-shadow: 0 0 10px rgba(246, 198, 26, .85), 0 1px 2px #000; }
+.sparkstar { position: fixed; z-index: 40; pointer-events: none; width: 13px; height: 13px; margin: -6px 0 0 -6px; background: #ffe27a;
+  clip-path: polygon(50% 0, 59% 41%, 100% 50%, 59% 59%, 50% 100%, 41% 59%, 0 50%, 41% 41%); }
+
 /* ---------- Holográfico ---------- */
 .face { isolation: isolate; }
 .thumb.is-holo { position: relative; isolation: isolate; }
@@ -506,10 +513,10 @@ h1:focus { outline: none; }
 @media (max-width: 939px) {
   .holobox { flex-direction: row; gap: 18px; padding: 0 16px; }
   .holobox legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); padding: 0; }
-  .stage.has-holo { --fw: min(88vw, 480px, calc((100vh - 290px) * .714286)); --tvh: calc(100vh - 290px); }
+  .stage.has-holo { --fw: min(88vw, 480px, calc((100vh - 320px) * .714286)); --tvh: calc(100vh - 320px); }
 }
 @supports (height: 100dvh) {
-  @media (max-width: 939px) { .stage.has-holo { --fw: min(88vw, 480px, calc((100dvh - 290px) * .714286)); --tvh: calc(100dvh - 290px); } }
+  @media (max-width: 939px) { .stage.has-holo { --fw: min(88vw, 480px, calc((100dvh - 320px) * .714286)); --tvh: calc(100dvh - 320px); } }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -621,6 +628,7 @@ h1:focus { outline: none; }
       <div class="bactions" id="bactions" hidden>
         <button id="bs-again" class="btn primary" type="button">Abrir um booster?</button>
         <button id="bs-album2" class="btn" type="button">Meu álbum</button>
+        <button id="bs-shop" class="btn" type="button">Loja</button>
         <button id="bs-coll" class="btn" type="button">Ver coleção</button>
       </div>
     </div>
@@ -719,6 +727,7 @@ h1:focus { outline: none; }
   <div class="textview" id="textview" role="region" aria-label="Texto da carta" tabindex="0" hidden></div>
 
   <div class="controls" id="controls">
+    <p class="rarityline" id="rarityline"><span class="tier" id="rl-tier"></span> <span id="rl-text"></span></p>
     <div class="row">
       <button id="btn-flip" class="btn primary" type="button">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg>
@@ -985,6 +994,7 @@ h1:focus { outline: none; }
     });
   }
 
+  var rlTier = $('#rl-tier'), rlText = $('#rl-text');
   var holobox = $('#holobox'), holoRadios = holobox.querySelectorAll('input'), holoOn = false;
   function setHolo(on) {
     holoOn = on; flip.classList.toggle('holo-on', on);
@@ -1028,6 +1038,11 @@ h1:focus { outline: none; }
     counter.textContent = posText(i);
     buildText(c);
     syncHolo(i);
+    rlTier.className = 'tier t-' + tierKey(i); rlTier.textContent = tierOf(i).nome;
+    var rt = view === viewShop ? 'Compra ' + buyOf(i) + ' pts · venda ' + sellOf(i) + ' pts' : 'Vale ' + sellOf(i) + ' pts quando repetida';
+    if (view === viewAlbum) rt += ' · você tem ×' + (album.owned[c.codigo] || 0);
+    rlText.textContent = rt;
+    title.textContent += '. Raridade ' + tierOf(i).nome.toLowerCase() + ', ' + rt.toLowerCase();
   }
 
   function decodeBoth() {
@@ -1453,6 +1468,40 @@ h1:focus { outline: none; }
   var openLojaBtn = $('#open-loja'), viewShop = null, shownSlot = -1, shopOffers = [];
   buyPack.textContent = 'Comprar e abrir · ' + BOOSTER_PRICE + ' pts';
 
+  /* brilho curto + "+N" subindo + estrelinhas; não roda com "reduzir movimento" */
+  function sellFx(x, y, text) {
+    if (reduce()) return;
+    var fl = document.createElement('span'); fl.className = 'sellfx'; fl.textContent = text; fl.setAttribute('aria-hidden', 'true');
+    fl.style.left = x + 'px'; fl.style.top = y + 'px'; document.body.appendChild(fl);
+    fl.animate([
+      { opacity: 0, transform: 'translate(-50%, 4px) scale(.7)' },
+      { opacity: 1, transform: 'translate(-50%, -16px) scale(1.2)', offset: .25 },
+      { opacity: 0, transform: 'translate(-50%, -54px) scale(1)' }
+    ], { duration: 850, easing: 'ease-out' }).onfinish = function () { fl.remove(); };
+    for (var k = 0; k < 8; k++) {
+      var st = document.createElement('span'); st.className = 'sparkstar'; st.setAttribute('aria-hidden', 'true');
+      st.style.left = x + 'px'; st.style.top = (y + 10) + 'px'; document.body.appendChild(st);
+      var ang = k / 8 * Math.PI * 2 + Math.random() * .6, d = 30 + Math.random() * 34;
+      st.animate([
+        { opacity: 1, transform: 'translate(0, 0) scale(.4) rotate(0deg)' },
+        { opacity: 1, transform: 'translate(' + (Math.cos(ang) * d * .6) + 'px, ' + (Math.sin(ang) * d * .6) + 'px) scale(1) rotate(45deg)', offset: .4 },
+        { opacity: 0, transform: 'translate(' + (Math.cos(ang) * d) + 'px, ' + (Math.sin(ang) * d) + 'px) scale(.1) rotate(90deg)' }
+      ], { duration: 480 + Math.random() * 260, easing: 'ease-out' }).onfinish = (function (el) { return function () { el.remove(); }; })(st);
+    }
+  }
+  function pulsePoints() {
+    if (reduce()) return;
+    ljPoints.animate([
+      { transform: 'scale(1)', color: '#f6c61a' },
+      { transform: 'scale(1.4)', color: '#fff6c9', textShadow: '0 0 14px rgba(246, 198, 26, .95)', offset: .35 },
+      { transform: 'scale(1)', color: '#f6c61a' }
+    ], { duration: 520, easing: 'ease-out' });
+  }
+  function flashRow(i) {
+    if (reduce()) return;
+    var b = sellList.querySelector('button[data-i="' + i + '"]'), li = b && b.closest('li');
+    if (li) li.animate([{ backgroundColor: 'rgba(246, 198, 26, .32)', boxShadow: '0 0 18px rgba(246, 198, 26, .55)' }, { backgroundColor: 'rgba(8, 11, 30, .55)', boxShadow: '0 0 0 rgba(246, 198, 26, 0)' }], { duration: 520, easing: 'ease-out' });
+  }
   function ljSay(t) { ljMsg.textContent = ''; setTimeout(function () { ljMsg.textContent = t; }, 40); }
   function shopSlot() { return Math.floor(Date.now() / SHOP_SLOT); }
   function offersFor(slot) {
@@ -1523,16 +1572,22 @@ h1:focus { outline: none; }
     if (!album.bought || album.bought.codes.indexOf(c.codigo) >= 0) return;
     if ((album.points || 0) < price) { ljSay('Pontos insuficientes: faltam ' + (price - album.points) + ' para comprar ' + c.nome + '.'); return; }
     var had = album.owned[c.codigo] || 0;
+    var bb = shopGrid.querySelector('li[data-slot="' + i + '"] .buy'), rc = bb ? bb.getBoundingClientRect() : null;
     album.points -= price; album.owned[c.codigo] = Math.min(had + 1, 999); album.bought.codes.push(c.codigo);
     saveAlbum(); renderShop();
+    if (rc) sellFx(rc.left + rc.width / 2, rc.top, '−' + price);
+    pulsePoints();
     var cb = shopGrid.querySelector('li[data-slot="' + i + '"] .card'); if (cb) cb.focus({ preventScroll: true });
     ljSay('Você comprou ' + c.nome + (had ? ' (já tinha, agora são ' + (had + 1) + ').' : ': carta nova no álbum!') + ' Pontos restantes: ' + album.points + '.');
   }
   function sellOne(i) {
     var c = CARDS[i];
     if ((album.owned[c.codigo] || 0) < 2) return;
+    var ob = sellList.querySelector('button[data-i="' + i + '"]'), rc = ob ? ob.getBoundingClientRect() : null;
     album.owned[c.codigo]--; album.points = (album.points || 0) + sellOf(i);
     saveAlbum(); renderSell(); refreshCounts();
+    if (rc) sellFx(rc.left + rc.width / 2, rc.top, '+' + sellOf(i));
+    pulsePoints(); flashRow(i);
     var nb = sellList.querySelector('button[data-i="' + i + '"]') || sellList.querySelector('button');
     if (nb) nb.focus({ preventScroll: true }); else $('#lj-title').focus({ preventScroll: true });
     ljSay('Vendida 1 cópia de ' + c.nome + ': +' + sellOf(i) + ' pontos. Total: ' + album.points + '.');
@@ -1875,6 +1930,7 @@ h1:focus { outline: none; }
   $('#lj-album').addEventListener('click', function () { goTo('album'); });
   bsAlbum.addEventListener('click', function () { goTo('album'); });
   $('#bs-album2').addEventListener('click', function () { goTo('album'); });
+  $('#bs-shop').addEventListener('click', function () { goTo('loja'); });
   $('#al-back').addEventListener('click', function () { goTo('colecao'); });
   $('#al-coll').addEventListener('click', function () { goTo('colecao'); });
   $('#al-booster').addEventListener('click', function () { goTo('booster'); });
