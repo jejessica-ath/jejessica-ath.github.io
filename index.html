@@ -9,7 +9,7 @@
 body { margin: 0; font: 14px system-ui, sans-serif; }
 img { max-width: 100%; }
 </style>
-<!-- build-2026-11-28b: atalho da loja, raridade no visualizador, efeito de venda -->
+<!-- build-2026-11-29a: holo em transform nas miniaturas e modo leve -->
 <title>Cartas de Meteoritos e Impactitos</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -163,8 +163,7 @@ h1 .g { color: var(--gold); }
 }
 .backdrop {
   position: absolute; inset: 0; z-index: -1; opacity: 0;
-  background: radial-gradient(70% 60% at 50% 45%, rgba(8, 10, 28, .82), rgba(2, 3, 9, .95));
-  -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px);
+  background: radial-gradient(70% 60% at 50% 45%, rgba(8, 10, 28, .9), rgba(2, 3, 9, .97));
   transition: opacity .4s ease;
 }
 .close {
@@ -462,6 +461,10 @@ h1:focus { outline: none; }
 .sellrow .btn { min-height: 44px; padding: 0 12px; font-size: .82rem; white-space: nowrap; }
 
 
+.fr { display: inline-block; flex: none; width: 1em; height: 1em; vertical-align: -.16em; color: var(--gold); }
+.fr.big { width: 1.15em; height: 1.15em; }
+.btn.primary .fr { color: #1a1300; }
+.pill .fr { width: .95em; }
 .rarityline { margin: 0 0 2px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; font-size: .88rem; color: var(--ink); text-align: center; }
 #lj-points { display: inline-block; }
 .sellfx { position: fixed; z-index: 40; pointer-events: none; font: 700 1.15rem var(--font-display); color: var(--gold); text-shadow: 0 0 10px rgba(246, 198, 26, .85), 0 1px 2px #000; }
@@ -488,9 +491,30 @@ h1:focus { outline: none; }
   clip-path: polygon(50% 0, 59% 41%, 100% 50%, 59% 59%, 50% 100%, 41% 59%, 0 50%, 41% 41%);
   animation: twinkle var(--t) ease-in-out var(--dl) infinite;
 }
-@keyframes twinkle { 0%, 100% { opacity: 0; scale: .35; } 50% { opacity: .95; scale: 1; } }
+@keyframes twinkle { 0%, 100% { opacity: 0; } 50% { opacity: .95; } }
 @keyframes holomove { from { background-position: 0 0, 0% 20%; } to { background-position: 0 0, 100% 80%; } }
 .thumb.is-holo.holo-on .holo, .flip.holo-on .holo { display: block; }
+/* miniaturas da lista (álbum e loja): o arco-íris é uma faixa larga que só se desloca (transform, feito na placa de vídeo, sem redesenhar a carta)
+   e usa cor translúcida comum, sem modo de mistura. As estrelinhas só mudam opacidade e tamanho. */
+.album-grid .thumb.is-holo, .shop-grid .thumb.is-holo { overflow: hidden; }
+.album-grid .holo, .shop-grid .holo {
+  inset: -50% -100%; mix-blend-mode: normal; opacity: .36; border-radius: 0;
+  background: linear-gradient(115deg, #ff2d95, #ff9d2d, #f6ff3a, #2dff8a, #2dd7ff, #7a5cff, #ff2d95, #ff9d2d, #f6ff3a, #2dff8a, #2dd7ff, #7a5cff, #ff2d95, #ff9d2d, #f6ff3a, #2dff8a, #2dd7ff, #7a5cff, #ff2d95);
+  animation: holoslide 6s ease-in-out infinite alternate;
+}
+.album-grid .holo.h2, .shop-grid .holo.h2 { inset: 0; mix-blend-mode: normal; opacity: 1; background: none; animation: none; border-radius: inherit; }
+.album-grid .holo.h2 b, .shop-grid .holo.h2 b { background: #fff; }
+@keyframes holoslide { from { transform: translate3d(-22%, 0, 0); } to { transform: translate3d(22%, 0, 0); } }
+/* modo leve: brilho parado; só se mexe sob o mouse ou com o foco do teclado */
+html[data-holo="lite"] .album-grid .holo, html[data-holo="lite"] .shop-grid .holo { animation: none; }
+html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid .holo.h2 b { animation: none; opacity: .8; scale: 1; }
+@media (hover: hover) {
+  html[data-holo="lite"] .album-grid .card:hover .holo, html[data-holo="lite"] .album-grid .card:focus-visible .holo { animation: holoslide 6s ease-in-out infinite alternate; }
+  html[data-holo="lite"] .album-grid .card:hover .holo.h2 { animation: none; }
+  html[data-holo="lite"] .album-grid .card:hover .holo.h2 b, html[data-holo="lite"] .album-grid .card:focus-visible .holo.h2 b { animation: twinkle var(--t) ease-in-out var(--dl) infinite; }
+}
+.litebtn { min-height: 44px; }
+
 .tag.holo { right: auto; left: -8px; color: #1a1300; background: linear-gradient(100deg, #ff7ab8, #ffd36a, #7dffb2, #6fdcff, #b69cff); }
 .dbg {
   position: fixed; z-index: 6; left: max(8px, env(safe-area-inset-left, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 6px);
@@ -520,8 +544,8 @@ h1:focus { outline: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .holo, .holo.h2 { animation: none; }
-  .holo.h2 b { animation: none; opacity: .75; scale: 1; }
+  .holo, .holo.h2, .album-grid .holo, .shop-grid .holo { animation: none; }
+  .holo.h2 b, .album-grid .holo.h2 b, .shop-grid .holo.h2 b { animation: none; opacity: .75; scale: 1; }
   .tag, .bar i { animation: none; transition: none; }
   .pack-wrap.floating, .pack-wrap::before, .sheen, .pulled li::before { animation: none; }
   .secret, .pack { transition: none; }
@@ -535,6 +559,7 @@ h1:focus { outline: none; }
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
+    <symbol id="fragIco" viewBox="0 0 16 16"><path d="M7 1l6 3 2.4 6L10 15l-6.2-2L1 7z" fill="currentColor"/><path d="M7 1l3 5.2L2.6 8.4zM10 6.2l5.4 3.8L10 15z" fill="#fff" opacity=".38"/></symbol>
     <linearGradient id="pa-bg" x1="0" y1="0" x2="0.35" y2="1">
       <stop offset="0" stop-color="#0a1033"/><stop offset=".42" stop-color="#1a1250"/><stop offset=".78" stop-color="#0c1b49"/><stop offset="1" stop-color="#04060f"/>
     </linearGradient>
@@ -581,7 +606,7 @@ h1:focus { outline: none; }
     <p class="lead">Toque em uma das <span id="total">22</span> cartas para vê-la de perto. Depois, gire para ler o verso.</p>
     <div class="albumbar" id="albumbar" hidden>
       <button id="open-album" class="btn" type="button">Meu álbum <span class="pill" id="pill-c" aria-hidden="true">0/22</span></button>
-      <button id="open-loja" class="btn" type="button">Loja <span class="pill" id="pill-p" aria-hidden="true">0 pts</span></button>
+      <button id="open-loja" class="btn" type="button">Loja <span class="pill" id="pill-p" aria-hidden="true">0</span></button>
     </div>
   </header>
   <main id="cartas" tabindex="-1">
@@ -646,6 +671,7 @@ h1:focus { outline: none; }
       <p class="acount"><b id="al-count">0</b> de <span id="al-total">22</span> cartas</p>
       <div class="bar" id="al-progress" role="progressbar" aria-labelledby="al-title" aria-valuemin="0" aria-valuemax="22" aria-valuenow="0" aria-valuetext="0 de 22 cartas"><i id="al-bar"></i></div>
       <p class="anote" id="al-note"></p>
+      <button id="al-lite" class="btn litebtn" type="button" aria-pressed="false" hidden></button>
       <ul class="album-grid" id="album-grid" role="list"></ul>
       <div class="bactions">
         <button id="al-booster" class="btn primary" type="button">Abrir um booster?</button>
@@ -680,7 +706,7 @@ h1:focus { outline: none; }
     </div>
     <div class="amain">
       <h2 id="lj-title" class="atitle" tabindex="-1">Loja</h2>
-      <p class="acount"><b id="lj-points">0</b> pontos</p>
+      <p class="acount"><svg class="fr big" aria-hidden="true"><use href="#fragIco"/></svg> <b id="lj-points">0</b> fragmentos</p>
       <p class="anote" id="lj-msg" role="status"></p>
       <section class="lsec" aria-labelledby="lj-h1">
         <h3 id="lj-h1">Ofertas da vez</h3>
@@ -887,7 +913,7 @@ h1:focus { outline: none; }
     b.setAttribute('aria-label', c.nome + ', carta ' + c.codigo + ', ' + c.classe);
 
     var th = document.createElement('span'); th.className = 'thumb';
-    var im = new Image(); im.src = miniUrl(c); im.alt = ''; im.width = 420; im.height = 588; im.draggable = false;
+    var im = new Image(); im.src = miniUrl(c); im.alt = ''; im.decoding = 'async'; im.width = 420; im.height = 588; im.draggable = false;
     th.appendChild(im);
 
     var cap = document.createElement('span'); cap.className = 'cap';
@@ -906,9 +932,9 @@ h1:focus { outline: none; }
 
   /* Uma "vista" diz quais cartas estão na tela e onde: a coleção inteira ou as 5 do booster. */
   /* poucas estrelinhas de 4 pontas, em posições e tamanhos aleatórios */
-  function scatterStars(el) {
+  function scatterStars(el, n) {
     el.textContent = '';
-    for (var k = 0; k < 6; k++) {
+    for (var k = 0; k < (n || 6); k++) {
       var b = document.createElement('b');
       b.style.setProperty('--x', (6 + Math.random() * 84).toFixed(1) + '%');
       b.style.setProperty('--y', (5 + Math.random() * 88).toFixed(1) + '%');
@@ -918,7 +944,7 @@ h1:focus { outline: none; }
       el.appendChild(b);
     }
   }
-  function mkHolo(n) { var e = document.createElement('i'); e.className = 'holo' + (n === 2 ? ' h2' : ''); e.setAttribute('aria-hidden', 'true'); if (n === 2) scatterStars(e); return e; }
+  function mkHolo(n) { var e = document.createElement('i'); e.className = 'holo' + (n === 2 ? ' h2' : ''); e.setAttribute('aria-hidden', 'true'); if (n === 2) scatterStars(e, 4); return e; }
   function addHolo(th, on) { th.classList.add('is-holo'); if (on) th.classList.add('holo-on'); th.appendChild(mkHolo(1)); th.appendChild(mkHolo(2)); }
 
   function makeView(ul, list, holoFn) {
@@ -1039,9 +1065,11 @@ h1:focus { outline: none; }
     buildText(c);
     syncHolo(i);
     rlTier.className = 'tier t-' + tierKey(i); rlTier.textContent = tierOf(i).nome;
-    var rt = view === viewShop ? 'Compra ' + buyOf(i) + ' pts · venda ' + sellOf(i) + ' pts' : 'Vale ' + sellOf(i) + ' pts quando repetida';
-    if (view === viewAlbum) rt += ' · você tem ×' + (album.owned[c.codigo] || 0);
-    rlText.textContent = rt;
+    var FRS = ' <svg class="fr" aria-hidden="true"><use href="#fragIco"></use></svg>';
+    var rt = view === viewShop ? 'Compra ' + buyOf(i) + ' fragmentos · venda ' + sellOf(i) + ' fragmentos' : 'Vale ' + sellOf(i) + ' fragmentos quando repetida';
+    var rtH = view === viewShop ? 'Compra ' + buyOf(i) + FRS + ' · venda ' + sellOf(i) + FRS : 'Vale ' + sellOf(i) + ' fragmentos' + FRS + ' quando repetida';
+    if (view === viewAlbum) { var ex = ' · você tem ×' + (album.owned[c.codigo] || 0); rt += ex; rtH += ex; }
+    rlText.innerHTML = rtH;
     title.textContent += '. Raridade ' + tierOf(i).nome.toLowerCase() + ', ' + rt.toLowerCase();
   }
 
@@ -1259,6 +1287,11 @@ h1:focus { outline: none; }
   function weightOf(i) { return tierOf(i).w; }
   function sellOf(i) { return tierOf(i).venda; }
   function buyOf(i) { return tierOf(i).venda * BUY_FACTOR; }
+  function fragEl() {
+    var ns = 'http://www.w3.org/2000/svg', sv = document.createElementNS(ns, 'svg'), u = document.createElementNS(ns, 'use');
+    sv.setAttribute('class', 'fr'); sv.setAttribute('aria-hidden', 'true'); u.setAttribute('href', '#fragIco'); sv.appendChild(u); return sv;
+  }
+  function setAmt(el, prefix, n) { el.textContent = ''; el.appendChild(document.createTextNode(prefix + n + ' ')); el.appendChild(fragEl()); }
   function mulberry(a) {
     return function () {
       a |= 0; a = a + 0x6D2B79F5 | 0;
@@ -1339,6 +1372,17 @@ h1:focus { outline: none; }
   var screenA = $('#screen-album'), albumGrid = $('#album-grid'), viewAlbum = null;
   var albumBar = $('#albumbar'), pillC = $('#pill-c'), pillB = $('#pill-b'), openAlbumBtn = $('#open-album'), bsAlbum = $('#bs-album');
   var alCount = $('#al-count'), alBar = $('#al-bar'), alProg = $('#al-progress'), alNote = $('#al-note');
+  var liteBtn = $('#al-lite');
+  var LITE_KEY = 'cartas-meteoritos-holo-lite';
+  function readLite() { try { return localStorage.getItem(LITE_KEY) === '1'; } catch (_) { return false; } }
+  function setLite(on, save) {
+    document.documentElement.dataset.holo = on ? 'lite' : 'full';
+    liteBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    liteBtn.textContent = on ? 'Modo leve: ligado (brilho parado)' : 'Modo leve: desligado';
+    if (save) { try { localStorage.setItem(LITE_KEY, on ? '1' : '0'); } catch (_) {} }
+  }
+  liteBtn.addEventListener('click', function () { var on = liteBtn.getAttribute('aria-pressed') !== 'true'; setLite(on, true); sayB(on ? 'Modo leve ligado: o brilho das cartas fica parado.' : 'Modo leve desligado: o brilho das cartas se move.'); });
+  setLite(readLite(), false);
   var alCode = $('#al-code'), alPaste = $('#al-paste'), alMsg = $('#al-msg'), alReset = $('#al-reset');
   $('#al-total').textContent = String(N);
   alProg.setAttribute('aria-valuemax', String(N));
@@ -1347,8 +1391,8 @@ h1:focus { outline: none; }
     var n = ownedCount(), t = n + '/' + N;
     pillC.textContent = t; pillB.textContent = t;
     var pts = album.points || 0;
-    if (pillP) { pillP.textContent = pts + ' pts'; pillL.textContent = t; ljPoints.textContent = String(pts); }
-    if (openLojaBtn) openLojaBtn.setAttribute('aria-label', 'Loja, ' + pts + ' pontos');
+    if (pillP) { setAmt(pillP, '', pts); pillL.textContent = t; ljPoints.textContent = String(pts); }
+    if (openLojaBtn) openLojaBtn.setAttribute('aria-label', 'Loja, ' + pts + ' fragmentos');
     openAlbumBtn.setAttribute('aria-label', 'Meu álbum, ' + n + ' de ' + N + ' cartas');
     bsAlbum.setAttribute('aria-label', 'Meu álbum, ' + n + ' de ' + N + ' cartas');
     /* o botão só aparece depois do primeiro booster, para a tela secreta continuar secreta */
@@ -1368,7 +1412,7 @@ h1:focus { outline: none; }
         b.setAttribute('aria-haspopup', 'dialog');
         b.setAttribute('aria-label', c.nome + ', carta ' + c.codigo + ', ' + c.classe + (album.holo[c.codigo] ? ', versão holográfica disponível' : '') + (have > 1 ? ', você tem ' + have + ' cópias' : ''));
         var th = document.createElement('span'); th.className = 'thumb';
-        var im = new Image(); im.src = miniUrl(c); im.alt = ''; im.width = 420; im.height = 588; im.draggable = false;
+        var im = new Image(); im.src = miniUrl(c); im.alt = ''; im.decoding = 'async'; im.width = 420; im.height = 588; im.draggable = false;
         th.appendChild(im);
         if (album.holo[c.codigo]) addHolo(th, !album.holoOff[c.codigo]);
         var cap = document.createElement('span'); cap.className = 'cap';
@@ -1401,6 +1445,7 @@ h1:focus { outline: none; }
     if (!storageOk) note += ' Este navegador não deixa salvar dados: o álbum vale só enquanto a página estiver aberta. Use o código abaixo para guardá-lo.';
     alNote.textContent = note;
     alCode.value = albumCode();
+    liteBtn.hidden = Object.keys(album.holo).length === 0;
   }
 
   /* guarda no álbum a carta escolhida do booster; devolve true se for nova */
@@ -1466,12 +1511,12 @@ h1:focus { outline: none; }
   var screenL = $('#screen-loja'), shopGrid = $('#shop-grid'), sellList = $('#sell-list'), ljPoints = $('#lj-points'), ljMsg = $('#lj-msg');
   var ljTimer = $('#lj-timer'), buyPack = $('#lj-buypack'), sellNote = $('#sell-note'), pillL = $('#pill-l'), pillP = $('#pill-p');
   var openLojaBtn = $('#open-loja'), viewShop = null, shownSlot = -1, shopOffers = [];
-  buyPack.textContent = 'Comprar e abrir · ' + BOOSTER_PRICE + ' pts';
+  setAmt(buyPack, 'Comprar e abrir · ', BOOSTER_PRICE);
 
   /* brilho curto + "+N" subindo + estrelinhas; não roda com "reduzir movimento" */
   function sellFx(x, y, text) {
     if (reduce()) return;
-    var fl = document.createElement('span'); fl.className = 'sellfx'; fl.textContent = text; fl.setAttribute('aria-hidden', 'true');
+    var fl = document.createElement('span'); fl.className = 'sellfx'; fl.textContent = text + ' '; fl.appendChild(fragEl()); fl.setAttribute('aria-hidden', 'true');
     fl.style.left = x + 'px'; fl.style.top = y + 'px'; document.body.appendChild(fl);
     fl.animate([
       { opacity: 0, transform: 'translate(-50%, 4px) scale(.7)' },
@@ -1523,7 +1568,7 @@ h1:focus { outline: none; }
       b.setAttribute('aria-haspopup', 'dialog');
       b.setAttribute('aria-label', c.nome + ', carta ' + c.codigo + ', ' + c.classe + ', raridade ' + tierOf(i).nome);
       var th = document.createElement('span'); th.className = 'thumb';
-      var im = new Image(); im.src = miniUrl(c); im.alt = ''; im.width = 420; im.height = 588; im.draggable = false;
+      var im = new Image(); im.src = miniUrl(c); im.alt = ''; im.decoding = 'async'; im.width = 420; im.height = 588; im.draggable = false;
       th.appendChild(im);
       var cap = document.createElement('span'); cap.className = 'cap';
       var code = document.createElement('b'); code.className = c.tipo; code.textContent = c.codigo;
@@ -1531,8 +1576,9 @@ h1:focus { outline: none; }
       b.appendChild(th); b.appendChild(cap); li.appendChild(b);
       var tl = document.createElement('div'); tl.className = 'tierline'; tl.appendChild(tierSpan(i)); li.appendChild(tl);
       var buy = document.createElement('button'); buy.type = 'button'; buy.className = 'btn pick buy'; buy.dataset.i = String(i);
-      buy.textContent = got ? 'Comprada' : 'Comprar · ' + price + ' pts'; buy.disabled = got;
-      buy.setAttribute('aria-label', got ? c.nome + ', já comprada nesta troca de ofertas' : 'Comprar ' + c.nome + ', carta ' + c.codigo + ', raridade ' + tierOf(i).nome + ', por ' + price + ' pontos');
+      if (got) buy.textContent = 'Comprada'; else setAmt(buy, 'Comprar · ', price);
+      buy.disabled = got;
+      buy.setAttribute('aria-label', got ? c.nome + ', já comprada nesta troca de ofertas' : 'Comprar ' + c.nome + ', carta ' + c.codigo + ', raridade ' + tierOf(i).nome + ', por ' + price + ' fragmentos');
       li.appendChild(buy);
       shopGrid.appendChild(li);
     });
@@ -1551,11 +1597,11 @@ h1:focus { outline: none; }
       info.appendChild(cd); info.appendChild(document.createTextNode(' ' + (c.curto || c.nome) + ' ')); info.appendChild(tierSpan(i));
       var cnt = document.createElement('span'); cnt.className = 'scount'; cnt.textContent = '×' + n; cnt.setAttribute('aria-label', n + ' cópias');
       var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'btn'; bt.dataset.i = String(i);
-      bt.textContent = 'Vender 1 · +' + sellOf(i);
-      bt.setAttribute('aria-label', 'Vender uma cópia de ' + c.nome + ' por ' + sellOf(i) + ' pontos');
+      setAmt(bt, 'Vender 1 · +', sellOf(i));
+      bt.setAttribute('aria-label', 'Vender uma cópia de ' + c.nome + ' por ' + sellOf(i) + ' fragmentos');
       li.appendChild(info); li.appendChild(cnt); li.appendChild(bt); sellList.appendChild(li);
     });
-    sellNote.textContent = any ? 'Você sempre fica com uma cópia de cada carta. Quanto mais rara a carta, mais pontos ela vale.'
+    sellNote.textContent = any ? 'Você sempre fica com uma cópia de cada carta. Quanto mais rara a carta, mais fragmentos ela vale.'
       : 'Você ainda não tem cartas repetidas para vender.';
   }
 
@@ -1570,7 +1616,7 @@ h1:focus { outline: none; }
   function buyOffer(i) {
     var c = CARDS[i], price = buyOf(i);
     if (!album.bought || album.bought.codes.indexOf(c.codigo) >= 0) return;
-    if ((album.points || 0) < price) { ljSay('Pontos insuficientes: faltam ' + (price - album.points) + ' para comprar ' + c.nome + '.'); return; }
+    if ((album.points || 0) < price) { ljSay('Fragmentos insuficientes: faltam ' + (price - album.points) + ' para comprar ' + c.nome + '.'); return; }
     var had = album.owned[c.codigo] || 0;
     var bb = shopGrid.querySelector('li[data-slot="' + i + '"] .buy'), rc = bb ? bb.getBoundingClientRect() : null;
     album.points -= price; album.owned[c.codigo] = Math.min(had + 1, 999); album.bought.codes.push(c.codigo);
@@ -1578,7 +1624,7 @@ h1:focus { outline: none; }
     if (rc) sellFx(rc.left + rc.width / 2, rc.top, '−' + price);
     pulsePoints();
     var cb = shopGrid.querySelector('li[data-slot="' + i + '"] .card'); if (cb) cb.focus({ preventScroll: true });
-    ljSay('Você comprou ' + c.nome + (had ? ' (já tinha, agora são ' + (had + 1) + ').' : ': carta nova no álbum!') + ' Pontos restantes: ' + album.points + '.');
+    ljSay('Você comprou ' + c.nome + (had ? ' (já tinha, agora são ' + (had + 1) + ').' : ': carta nova no álbum!') + ' Fragmentos restantes: ' + album.points + '.');
   }
   function sellOne(i) {
     var c = CARDS[i];
@@ -1590,7 +1636,7 @@ h1:focus { outline: none; }
     pulsePoints(); flashRow(i);
     var nb = sellList.querySelector('button[data-i="' + i + '"]') || sellList.querySelector('button');
     if (nb) nb.focus({ preventScroll: true }); else $('#lj-title').focus({ preventScroll: true });
-    ljSay('Vendida 1 cópia de ' + c.nome + ': +' + sellOf(i) + ' pontos. Total: ' + album.points + '.');
+    ljSay('Vendida 1 cópia de ' + c.nome + ': +' + sellOf(i) + ' fragmentos. Total: ' + album.points + '.');
   }
 
   shopGrid.addEventListener('click', function (e) {
@@ -1603,7 +1649,7 @@ h1:focus { outline: none; }
     var b = e.target.closest('button[data-i]'); if (b) sellOne(Number(b.dataset.i));
   });
   buyPack.addEventListener('click', function () {
-    if ((album.points || 0) < BOOSTER_PRICE) { ljSay('Pontos insuficientes: faltam ' + (BOOSTER_PRICE - album.points) + ' para comprar um booster.'); return; }
+    if ((album.points || 0) < BOOSTER_PRICE) { ljSay('Fragmentos insuficientes: faltam ' + (BOOSTER_PRICE - album.points) + ' para comprar um booster.'); return; }
     album.points -= BOOSTER_PRICE; album.credits = (album.credits || 0) + 1;
     saveAlbum(); refreshCounts(); goTo('booster');
   });
@@ -1756,7 +1802,7 @@ h1:focus { outline: none; }
       b.setAttribute('aria-haspopup', 'dialog');
       b.setAttribute('aria-label', c.nome + ', carta ' + c.codigo + ', ' + c.classe + (pullHolo[k] ? ', versão holográfica' : ''));
       var th = document.createElement('span'); th.className = 'thumb';
-      var im = new Image(); im.src = miniUrl(c); im.alt = ''; im.width = 420; im.height = 588; im.draggable = false;
+      var im = new Image(); im.src = miniUrl(c); im.alt = ''; im.decoding = 'async'; im.width = 420; im.height = 588; im.draggable = false;
       th.appendChild(im);
       if (pullHolo[k]) addHolo(th, true);
       var cap = document.createElement('span'); cap.className = 'cap';
@@ -2005,9 +2051,12 @@ h1:focus { outline: none; }
     ctx.strokeStyle = g; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(tx2, ty2); ctx.stroke();
   }
+  var lastDraw = 0;
   function frame(t) {
     if (!animate) { running = false; return; }
     if (!stage.hidden) { requestAnimationFrame(frame); return; }
+    if (t - lastDraw < 30) { requestAnimationFrame(frame); return; }
+    lastDraw = t;
     px += (tx - px) * 0.06; py += (ty - py) * 0.06;
     draw(t);
     requestAnimationFrame(frame);
