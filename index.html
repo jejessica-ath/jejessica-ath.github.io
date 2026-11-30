@@ -9,7 +9,7 @@
 body { margin: 0; font: 14px system-ui, sans-serif; }
 img { max-width: 100%; }
 </style>
-<!-- build-2026-11-30d: código leva boosters e loja, aviso de missão, resgatar todas, carregamento leve -->
+<!-- build-2026-11-30e: carta gold rosé (booster 1%, loja 1%), prévia secreta na loja -->
 <title>Cartas de Meteoritos e Impactitos</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -571,6 +571,19 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
 }
 .litebtn { min-height: 44px; }
 
+.tag.goldtag { right: auto; left: -8px; top: 22px; color: #3a1620; background: linear-gradient(100deg, #f6c9bd, #ffe9d6, #e5a198, #c97b84); }
+/* ---------- Gold rosé: o mesmo efeito do holo, em tons de ouro rosado (mais raro que o arco-íris) ---------- */
+.flip.gold .holo:not(.h2), .thumb.gold .holo:not(.h2) {
+  background:
+    radial-gradient(circle at var(--mx, 30%) var(--my, 22%), rgba(255, 244, 232, .6) 0, rgba(255, 244, 232, 0) 24%),
+    linear-gradient(115deg, #d98c93 0%, #f9d3c8 12%, #fff6ea 22%, #eeb0a6 34%, #dc8f98 46%, #fbdccd 58%, #d98c93 70%, #f9d3c8 82%, #fff6ea 92%, #eeb0a6 100%);
+  background-size: 100% 100%, 170% 170%; background-position: 0 0, 0% 30%; opacity: .4;
+}
+.album-grid .thumb.gold .holo:not(.h2), .shop-grid .thumb.gold .holo:not(.h2) {
+  background: linear-gradient(115deg, #b76e79, #f6c9bd, #fff0e0, #e5a198, #c97b84, #f9d5c4, #b76e79, #f6c9bd, #fff0e0, #e5a198, #c97b84, #f9d5c4, #b76e79, #f6c9bd, #fff0e0, #e5a198, #c97b84, #f9d5c4, #b76e79);
+  background-size: auto; background-position: 0 0; opacity: .42;
+}
+.flip.gold .holo.h2 b, .thumb.gold .holo.h2 b, .album-grid .thumb.gold .holo.h2 b, .shop-grid .thumb.gold .holo.h2 b { background: #ffe6d4; }
 .tag.holotag { right: auto; left: -8px; top: 22px; color: #1a1300; background: linear-gradient(100deg, #ff7ab8, #ffd36a, #7dffb2, #6fdcff, #b69cff); }
 .dbg {
   position: fixed; z-index: 6; left: max(8px, env(safe-area-inset-left, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 6px);
@@ -768,6 +781,7 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
             <option value="tenho">Só as que tenho</option>
             <option value="faltando">Só as que faltam</option>
             <option value="holo">Holográficas</option>
+            <option value="gold">Gold rosé</option>
             <option value="repetidas">Repetidas</option>
             <option value="fav">Favoritas</option>
             <option value="c">Condritos</option>
@@ -831,7 +845,13 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
         <p class="lnote" id="sell-note"></p>
         <ul class="sell-list" id="sell-list" role="list"></ul>
       </section>
+      <section class="lsec" id="lj-prev" aria-labelledby="lj-h4" hidden>
+        <h3 id="lj-h4">Prévia: carta gold rosé</h3>
+        <p class="lnote">Apenas visualização: esta carta não está à venda aqui.</p>
+        <ul class="album-grid shop-grid" id="prev-grid" role="list"></ul>
+      </section>
     </div>
+    <button id="lj-gold" class="dbg" type="button" aria-hidden="true" tabindex="-1"></button>
   </section>
 
   <section id="screen-missoes" class="bscreen ascreen" aria-labelledby="ms-title" hidden>
@@ -1072,7 +1092,8 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
     }
   }
   function mkHolo(n) { var e = document.createElement('i'); e.className = 'holo' + (n === 2 ? ' h2' : ''); e.setAttribute('aria-hidden', 'true'); if (n === 2) scatterStars(e, 4); return e; }
-  function addHolo(th, on) { th.classList.add('is-holo'); if (on) th.classList.add('holo-on'); th.appendChild(mkHolo(1)); th.appendChild(mkHolo(2)); }
+  function specialOf(code) { return album.gold[code] ? 'gold' : album.holo[code] ? 'holo' : false; }
+  function addHolo(th, on, gold) { th.classList.add('is-holo'); if (gold) th.classList.add('gold'); if (on) th.classList.add('holo-on'); th.appendChild(mkHolo(1)); th.appendChild(mkHolo(2)); }
 
   function makeView(ul, list, holoFn) {
     return {
@@ -1149,18 +1170,20 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
   }
 
   var rlTier = $('#rl-tier'), rlText = $('#rl-text');
-  var holobox = $('#holobox'), holoRadios = holobox.querySelectorAll('input'), holoOn = false;
+  var holobox = $('#holobox'), holoRadios = holobox.querySelectorAll('input'), holoOn = false, holoKind = 'holo';
   function setHolo(on) {
     holoOn = on; flip.classList.toggle('holo-on', on);
     holoRadios[0].checked = on; holoRadios[1].checked = !on;
   }
   function syncHolo(i) {
-    var has = !!(view.holo && view.holo(i));
+    var kind = view.holo ? view.holo(i) : false, has = !!kind;
     holobox.hidden = !has; stage.classList.toggle('has-holo', has);
+    flip.classList.toggle('gold', kind === 'gold');
     if (!has) { flip.classList.remove('holo-on'); holoOn = false; return; }
+    holoKind = kind; holoRadios[0].nextSibling.nodeValue = kind === 'gold' ? ' Gold rosé' : ' Holográfica';
     Array.prototype.forEach.call(stage.querySelectorAll('.holo.h2'), scatterStars);
     setHolo(view === viewAlbum ? !album.holoOff[CARDS[i].codigo] : true);
-    title.textContent += ', versão holográfica disponível';
+    title.textContent += kind === 'gold' ? ', versão gold rosé disponível' : ', versão holográfica disponível';
   }
   Array.prototype.forEach.call(holoRadios, function (rd) {
     rd.addEventListener('change', function () {
@@ -1172,7 +1195,7 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
         saveAlbum();
         var th = view.thumb(current); if (th) th.classList.toggle('holo-on', on);
       }
-      say(on ? 'Mostrando a versão holográfica.' : 'Mostrando a versão normal.');
+      say(on ? (holoKind === 'gold' ? 'Mostrando a versão gold rosé.' : 'Mostrando a versão holográfica.') : 'Mostrando a versão normal.');
     });
   });
   scene.addEventListener('pointermove', function (e) {
@@ -1194,10 +1217,11 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
     syncHolo(i);
     rlTier.className = 'tier t-' + tierKey(i); rlTier.textContent = tierOf(i).nome;
     var FRS = ' <svg class="fr" aria-hidden="true"><use href="#fragIco"></use></svg>';
-    var si = shopInfo[i] || {}, sp = si.price || buyOf(i), sx = (si.disc ? ' (−' + si.disc + '%)' : '') + (si.holo ? ' · versão holo' : '');
+    var si = shopInfo[i] || {}, sp = si.price || buyOf(i), sx = (si.disc ? ' (−' + si.disc + '%)' : '') + (si.gold ? ' · versão gold rosé' : si.holo ? ' · versão holo' : '');
     var rt = view === viewShop ? 'Compra ' + sp + sx + ' fragmentos · venda ' + sellOf(i) + ' fragmentos' : 'Vale ' + sellOf(i) + ' fragmentos quando repetida';
     var rtH = view === viewShop ? 'Compra ' + sp + sx + FRS + ' · venda ' + sellOf(i) + FRS : 'Vale ' + sellOf(i) + ' fragmentos' + FRS + ' quando repetida';
     if (view === viewAlbum) { var ex = ' · você tem ×' + (album.owned[c.codigo] || 0); rt += ex; rtH += ex; }
+    if (view === viewPrev) { rt = rtH = 'Apenas visualização · versão gold rosé'; }
     rlText.innerHTML = rtH;
     title.textContent += '. Raridade ' + tierOf(i).nome.toLowerCase() + ', ' + rt.toLowerCase();
     syncFav(i);
@@ -1413,6 +1437,7 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
    ['epica', 'C18'],
    ['lendaria', 'A01']].forEach(function (g) { g[1].split(' ').forEach(function (k) { TIER_OF[k] = g[0]; }); });
   var BOOSTER_PRICE = 40, BUY_FACTOR = 3, SHOP_SLOT = 15 * 60 * 1000;
+  var GOLD_P = .01, GOLD_SHOP = .01, GOLD_PRICE_X = 4;   /* gold rosé: chance por carta do booster, por oferta da loja e multiplicador de preço (a holo é 5% e ×2) */
   function tierKey(i) { return TIER_OF[CARDS[i].codigo] || 'comum'; }
   function tierOf(i) { return TIERS[tierKey(i)]; }
   function weightOf(i) { return tierOf(i).w; }
@@ -1445,14 +1470,14 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
   /* ---------- Álbum pessoal (guardado no navegador) ---------- */
   var STORE_KEY = 'cartas-meteoritos-album-v1';
   var WAIT = 30 * 60 * 1000;
-  var STAT_KEYS = ['sold', 'bought', 'spent', 'shopVisits', 'favMarks', 'freeClaims', 'boostersBought', 'chain', 'flash', 'holoBought', 'holoGot', 'holoSeen', 'rareGot'];
+  var STAT_KEYS = ['sold', 'bought', 'spent', 'shopVisits', 'favMarks', 'freeClaims', 'boostersBought', 'chain', 'flash', 'holoBought', 'holoGot', 'holoSeen', 'rareGot', 'goldGot'];
   function newStats() { var o = {}; STAT_KEYS.forEach(function (k) { o[k] = 0; }); return o; }
   var packChain = 0;     /* boosters abertos em sequência, sem sair da tela do booster */
-  var album = { owned: {}, packs: 0, next: 0, pending: null, pendingHolo: null, holo: {}, holoOff: {}, points: 0, credits: 0, seed: 0, bought: null, claimed: {}, done: {}, stats: newStats(), daily: null, dailyCount: 0, favs: [], dm: null }, storageOk = true;
+  var album = { owned: {}, packs: 0, next: 0, pending: null, pendingHolo: null, pendingGold: null, holo: {}, gold: {}, holoOff: {}, points: 0, credits: 0, seed: 0, bought: null, claimed: {}, done: {}, stats: newStats(), daily: null, dailyCount: 0, favs: [], dm: null }, storageOk = true;
   var KEYS = {}; CARDS.forEach(function (c) { KEYS[c.codigo] = 1; });
 
   function cleanAlbum(o) {
-    var r = { owned: {}, packs: 0, next: 0, pending: null, pendingHolo: null, holo: {}, holoOff: {}, points: 0, credits: 0, seed: 0, bought: null, claimed: {}, done: {}, stats: newStats(), daily: null, dailyCount: 0, favs: [], dm: null };
+    var r = { owned: {}, packs: 0, next: 0, pending: null, pendingHolo: null, pendingGold: null, holo: {}, gold: {}, holoOff: {}, points: 0, credits: 0, seed: 0, bought: null, claimed: {}, done: {}, stats: newStats(), daily: null, dailyCount: 0, favs: [], dm: null };
     if (o && typeof o === 'object') {
       var ow = (o.owned && typeof o.owned === 'object') ? o.owned : {};
       Object.keys(ow).forEach(function (k) {
@@ -1467,6 +1492,9 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
       if (r.pending) {
         var ph = Array.isArray(o.pendingHolo) ? o.pendingHolo : [];
         r.pendingHolo = [0, 1, 2, 3, 4].map(function (j) { return ph[j] === true; });
+        var pg = Array.isArray(o.pendingGold) ? o.pendingGold : [];
+        r.pendingGold = [0, 1, 2, 3, 4].map(function (j) { return pg[j] === true; });
+        r.pendingHolo = r.pendingHolo.map(function (h, j) { return h && !r.pendingGold[j]; });
       }
       var pt = Math.floor(Number(o.points)); if (pt > 0) r.points = Math.min(pt, 999999);
       var cr = Math.floor(Number(o.credits)); if (cr > 0) r.credits = Math.min(cr, 99);
@@ -1488,7 +1516,7 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
       }
       if (o.daily && typeof o.daily === 'object' && /^\d{4}-\d{2}-\d{2}$/.test(String(o.daily.day))) r.daily = { day: String(o.daily.day), done: o.daily.done === true };
       var dcn = Math.floor(Number(o.dailyCount)); if (dcn > 0) r.dailyCount = Math.min(dcn, 99999);
-      ['holo', 'holoOff'].forEach(function (f) {
+      ['holo', 'holoOff', 'gold'].forEach(function (f) {
         var m = o[f];
         if (m && typeof m === 'object') Object.keys(m).forEach(function (k) { if (KEYS[k] === 1 && m[k]) r[f][k] = true; });
       });
@@ -1507,7 +1535,7 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
   }
   function ownedCount() { return Object.keys(album.owned).length; }
   function albumCode() {
-    try { return 'MET1-' + btoa(JSON.stringify({ o: album.owned, p: album.packs, h: Object.keys(album.holo), s: album.points, m: Object.keys(album.claimed), d: album.dailyCount, t: STAT_KEYS.map(function (k) { return album.stats[k]; }), f: album.favs, e: Object.keys(album.done), c: album.credits || 0, sd: album.seed || 0, ho: Object.keys(album.holoOff) })); } catch (_) { return ''; }
+    try { return 'MET1-' + btoa(JSON.stringify({ o: album.owned, p: album.packs, h: Object.keys(album.holo), s: album.points, m: Object.keys(album.claimed), d: album.dailyCount, t: STAT_KEYS.map(function (k) { return album.stats[k]; }), f: album.favs, e: Object.keys(album.done), c: album.credits || 0, sd: album.seed || 0, ho: Object.keys(album.holoOff), g: Object.keys(album.gold) })); } catch (_) { return ''; }
   }
   function parseCode(txt) {
     try {
@@ -1520,7 +1548,8 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
       var sobj = {}; STAT_KEYS.forEach(function (k, ix) { sobj[k] = tt[ix]; });
       var dn = {}; ((o && Array.isArray(o.e)) ? o.e : []).forEach(function (k) { dn[k] = true; });
       var hoo = {}; ((o && Array.isArray(o.ho)) ? o.ho : []).forEach(function (k) { hoo[k] = true; });
-      return cleanAlbum({ owned: o && o.o, packs: o && o.p, holo: hm, holoOff: hoo, points: o && o.s, credits: o && o.c, seed: o && o.sd, claimed: cm, dailyCount: o && o.d, stats: sobj, done: dn, favs: o && o.f });
+      var gg = {}; ((o && Array.isArray(o.g)) ? o.g : []).forEach(function (k) { gg[k] = true; });
+      return cleanAlbum({ owned: o && o.o, packs: o && o.p, holo: hm, gold: gg, holoOff: hoo, points: o && o.s, credits: o && o.c, seed: o && o.sd, claimed: cm, dailyCount: o && o.d, stats: sobj, done: dn, favs: o && o.f });
     } catch (_) { return null; }
   }
 
@@ -1573,11 +1602,11 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
         var b = document.createElement('button');
         b.type = 'button'; b.className = 'card'; b.dataset.i = String(i);
         b.setAttribute('aria-haspopup', 'dialog');
-        b.setAttribute('aria-label', c.nome + ', carta ' + c.codigo + ', ' + c.classe + (album.holo[c.codigo] ? ', versão holográfica disponível' : '') + (have > 1 ? ', você tem ' + have + ' cópias' : '') + (isFav(c.codigo) ? ', favorita' : ''));
+        b.setAttribute('aria-label', c.nome + ', carta ' + c.codigo + ', ' + c.classe + (album.gold[c.codigo] ? ', versão gold rosé disponível' : album.holo[c.codigo] ? ', versão holográfica disponível' : '') + (have > 1 ? ', você tem ' + have + ' cópias' : '') + (isFav(c.codigo) ? ', favorita' : ''));
         var th = document.createElement('span'); th.className = 'thumb';
         var im = new Image(); im.src = miniUrl(c); im.alt = ''; im.decoding = 'async'; im.loading = 'lazy'; im.width = 420; im.height = 588; im.draggable = false;
         th.appendChild(im);
-        if (album.holo[c.codigo]) addHolo(th, !album.holoOff[c.codigo]);
+        if (specialOf(c.codigo)) addHolo(th, !album.holoOff[c.codigo], !!album.gold[c.codigo]);
         var cap = document.createElement('span'); cap.className = 'cap';
         var code = document.createElement('b'); code.className = c.tipo; code.textContent = c.codigo;
         cap.appendChild(code); cap.appendChild(document.createTextNode(c.curto || c.nome));
@@ -1598,7 +1627,7 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
       }
       albumGrid.appendChild(li);
     });
-    viewAlbum = makeView(albumGrid, owned, function (i) { return !!album.holo[CARDS[i].codigo]; });
+    viewAlbum = makeView(albumGrid, owned, function (i) { return specialOf(CARDS[i].codigo); });
     alCount.textContent = String(n);
     alBar.style.width = (n / N * 100).toFixed(1) + '%';
     alProg.setAttribute('aria-valuenow', String(n));
@@ -1609,17 +1638,18 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
     if (!storageOk) note += ' Este navegador não deixa salvar dados: o álbum vale só enquanto a página estiver aberta. Use o código abaixo para guardá-lo.';
     alNote.textContent = note;
     alCode.value = albumCode();
-    liteBtn.hidden = Object.keys(album.holo).length === 0;
+    liteBtn.hidden = Object.keys(album.holo).length === 0 && Object.keys(album.gold).length === 0;
     alTools.hidden = n === 0;
     alShown.textContent = order.length === 0 ? 'Nenhuma carta combina com esse filtro.' : (order.length === N ? '' : 'Mostrando ' + order.length + ' de ' + N + ' vagas.');
     renderDaily();
   }
 
   /* guarda no álbum a carta escolhida do booster; devolve true se for nova */
-  function commitOne(i, holo) {
+  function commitOne(i, holo, gold) {
     var k = CARDS[i].codigo, had = album.owned[k] || 0;
     if (holo) { album.holo[k] = true; delete album.holoOff[k]; }
-    album.pendingHolo = null;
+    if (gold) { album.gold[k] = true; delete album.holoOff[k]; album.stats.goldGot++; }
+    album.pendingHolo = null; album.pendingGold = null;
     album.owned[k] = Math.min(had + 1, 999);
     album.packs++; album.pending = null;
     packChain++; album.stats.chain = Math.max(album.stats.chain, packChain);
@@ -1647,6 +1677,7 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
     Object.keys(r.owned).forEach(function (k) { album.owned[k] = Math.max(album.owned[k] || 0, r.owned[k]); });
     album.packs = Math.max(album.packs, r.packs); album.points = Math.max(album.points || 0, r.points);
     Object.keys(r.holo).forEach(function (k) { album.holo[k] = true; });
+    Object.keys(r.gold).forEach(function (k) { album.gold[k] = true; });
     Object.keys(r.claimed).forEach(function (k) { album.claimed[k] = true; });
     r.favs.forEach(function (k) { if (album.favs.indexOf(k) < 0 && album.favs.length < MAX_FAVS) album.favs.push(k); });
     album.dailyCount = Math.max(album.dailyCount || 0, r.dailyCount);
@@ -1654,7 +1685,7 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
     Object.keys(r.done).forEach(function (k) { album.done[k] = true; });
     album.credits = Math.min(MAX_CREDITS, Math.max(album.credits || 0, r.credits || 0));   /* boosters guardados */
     if (r.seed) album.seed = r.seed;   /* a loja fica igual à do aparelho de origem */
-    Object.keys(r.holoOff).forEach(function (k) { if (album.holo[k]) album.holoOff[k] = true; });
+    Object.keys(r.holoOff).forEach(function (k) { if (album.holo[k] || album.gold[k]) album.holoOff[k] = true; });
     muteN = true;
     ensureDay(true);   /* recomeça a contagem das missões do dia a partir dos números restaurados */
     saveAlbum(); muteN = false; noticed = doneNow(); refreshCounts(); refreshWait(); renderAlbum();
@@ -1682,7 +1713,7 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
       return;
     }
     disarm();
-    album = { owned: {}, packs: 0, next: album.next, pending: album.pending, pendingHolo: album.pendingHolo, holo: {}, holoOff: {}, points: 0, credits: album.credits, seed: album.seed, bought: album.bought, claimed: {}, done: {}, stats: newStats(), daily: album.daily, dailyCount: 0, favs: [], dm: album.dm ? { day: album.dm.day, base: {}, claimed: album.dm.claimed, bonus: album.dm.bonus } : null };
+    album = { owned: {}, packs: 0, next: album.next, pending: album.pending, pendingHolo: album.pendingHolo, pendingGold: album.pendingGold, holo: {}, gold: {}, holoOff: {}, points: 0, credits: album.credits, seed: album.seed, bought: album.bought, claimed: {}, done: {}, stats: newStats(), daily: album.daily, dailyCount: 0, favs: [], dm: album.dm ? { day: album.dm.day, base: {}, claimed: album.dm.claimed, bonus: album.dm.bonus } : null };
     noticed = doneNow();
     saveAlbum(); refreshCounts(); renderAlbum();
     albumMsg('Álbum apagado.');
@@ -1747,8 +1778,10 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
     offers.forEach(function (i) { info[i] = { holo: rnd() < HOLO_SHOP, disc: 0 }; });
     var hasFlash = rnd() < FLASH_CHANCE, pick = Math.floor(rnd() * offers.length), pc = rnd() < .5 ? 30 : 40;
     if (hasFlash) info[offers[pick]].disc = pc;
+    var rg = mulberry((((album.seed || 1) ^ Math.imul(slot + 1, 69069)) + 0x7F4A7C15) >>> 0);   /* sorteio do gold à parte, para não mexer nas ofertas e holos já sorteados */
+    offers.forEach(function (i) { info[i].gold = rg() < GOLD_SHOP; if (info[i].gold) info[i].holo = false; });
     offers.forEach(function (i) {
-      info[i].base = buyOf(i) * (info[i].holo ? HOLO_PRICE_X : 1);
+      info[i].base = buyOf(i) * (info[i].gold ? GOLD_PRICE_X : info[i].holo ? HOLO_PRICE_X : 1);
       info[i].price = Math.round(info[i].base * (100 - info[i].disc) / 100);
     });
     planCache = { key: pkey, plan: { offers: offers, info: info } };
@@ -1776,11 +1809,11 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
       var li = document.createElement('li'); li.dataset.slot = String(i);
       var b = document.createElement('button'); b.type = 'button'; b.className = 'card'; b.dataset.i = String(i);
       b.setAttribute('aria-haspopup', 'dialog');
-      b.setAttribute('aria-label', c.nome + ', carta ' + c.codigo + ', ' + c.classe + ', raridade ' + tierOf(i).nome + (inf.holo ? ', versão holográfica' : ''));
+      b.setAttribute('aria-label', c.nome + ', carta ' + c.codigo + ', ' + c.classe + ', raridade ' + tierOf(i).nome + (inf.gold ? ', versão gold rosé' : inf.holo ? ', versão holográfica' : ''));
       var th = document.createElement('span'); th.className = 'thumb';
       var im = new Image(); im.src = miniUrl(c); im.alt = ''; im.decoding = 'async'; im.width = 420; im.height = 588; im.draggable = false;
       th.appendChild(im);
-      if (inf.holo) addHolo(th, true);
+      if (inf.holo || inf.gold) addHolo(th, true, inf.gold);
       var cap = document.createElement('span'); cap.className = 'cap';
       var code = document.createElement('b'); code.className = c.tipo; code.textContent = c.codigo;
       cap.appendChild(code); cap.appendChild(document.createTextNode(c.curto || c.nome));
@@ -1788,9 +1821,9 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
       if (inf.disc) li.classList.add('flash');
       var have = album.owned[c.codigo] || 0;
       var tg = document.createElement('span'); tg.className = 'tag ' + (have ? 'dup' : 'new'); tg.setAttribute('aria-hidden', 'true');
-      var holoDupS = !!(inf.holo && have && album.holo[c.codigo]);
+      var holoDupS = !!(have && ((inf.holo && album.holo[c.codigo]) || (inf.gold && album.gold[c.codigo])));
       tg.textContent = have ? (holoDupS ? '✦ ' : '') + 'Repetida · ×' + have : 'Nova!'; li.appendChild(tg);
-      if (inf.holo) { var ht = document.createElement('span'); ht.className = 'tag holotag'; ht.setAttribute('aria-hidden', 'true'); ht.textContent = '✦ Holo'; li.appendChild(ht); }
+      if (inf.holo || inf.gold) { var ht = document.createElement('span'); ht.className = 'tag ' + (inf.gold ? 'goldtag' : 'holotag'); ht.setAttribute('aria-hidden', 'true'); ht.textContent = inf.gold ? '✦ Gold' : '✦ Holo'; li.appendChild(ht); }
       b.setAttribute('aria-label', b.getAttribute('aria-label') + (have ? ', repetida, você já tem ' + have + (have === 1 ? ' cópia' : ' cópias') : ', nova para o seu álbum'));
       var tl = document.createElement('div'); tl.className = 'tierline'; tl.appendChild(tierSpan(i)); li.appendChild(tl);
       if (inf.disc) { var fl = document.createElement('div'); fl.className = 'flashline'; fl.textContent = '⚡ Relâmpago −' + inf.disc + '%'; li.appendChild(fl); }
@@ -1799,11 +1832,11 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
       else if (inf.disc) { buy.appendChild(document.createTextNode('Comprar · ')); var so = document.createElement('s'); so.textContent = String(inf.base); buy.appendChild(so); buy.appendChild(document.createTextNode(price + ' ')); buy.appendChild(fragEl()); }
       else setAmt(buy, 'Comprar · ', price);
       buy.disabled = got;
-      buy.setAttribute('aria-label', got ? c.nome + ', já comprada nesta troca de ofertas' : 'Comprar ' + c.nome + ', carta ' + c.codigo + ', raridade ' + tierOf(i).nome + ', por ' + price + ' fragmentos' + (inf.disc ? ' (desconto relâmpago de ' + inf.disc + '%, antes ' + inf.base + ')' : '') + (inf.holo ? ', versão holográfica' : '') + (have ? ', você já tem ' + have : ', carta nova'));
+      buy.setAttribute('aria-label', got ? c.nome + ', já comprada nesta troca de ofertas' : 'Comprar ' + c.nome + ', carta ' + c.codigo + ', raridade ' + tierOf(i).nome + ', por ' + price + ' fragmentos' + (inf.disc ? ' (desconto relâmpago de ' + inf.disc + '%, antes ' + inf.base + ')' : '') + (inf.gold ? ', versão gold rosé' : inf.holo ? ', versão holográfica' : '') + (have ? ', você já tem ' + have : ', carta nova'));
       li.appendChild(buy);
       shopGrid.appendChild(li);
     });
-    viewShop = makeView(shopGrid, shopOffers.slice(), function (i) { return !!(shopInfo[i] && shopInfo[i].holo); });
+    viewShop = makeView(shopGrid, shopOffers.slice(), function (i) { return shopInfo[i] && (shopInfo[i].gold ? 'gold' : shopInfo[i].holo ? 'holo' : false); });
     var fo = shopOffers.filter(function (i) { return shopInfo[i].disc; })[0];
     ljFlash.hidden = fo === undefined;
     if (fo !== undefined) ljFlash.textContent = '⚡ Oferta relâmpago: ' + CARDS[fo].nome + ' com ' + shopInfo[fo].disc + '% de desconto até a troca das ofertas.';
@@ -1845,13 +1878,14 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
     var bb = shopGrid.querySelector('li[data-slot="' + i + '"] .buy'), rc = bb ? bb.getBoundingClientRect() : null;
     album.points -= price; album.owned[c.codigo] = Math.min(had + 1, 999); album.bought.codes.push(c.codigo); album.stats.bought++;
     album.stats.spent += price; if (inf.disc) album.stats.flash++; if (inf.holo) { album.stats.holoBought++; album.stats.holoGot++; }
+    if (inf.gold) { album.stats.goldGot++; album.gold[c.codigo] = true; delete album.holoOff[c.codigo]; }
     if (TIER_RANK[tierKey(i)] >= 2) album.stats.rareGot++;
     if (inf.holo) { album.holo[c.codigo] = true; delete album.holoOff[c.codigo]; }
     saveAlbum(); renderShop();
     if (rc) sellFx(rc.left + rc.width / 2, rc.top, '−' + price);
     pulsePoints();
     var cb = shopGrid.querySelector('li[data-slot="' + i + '"] .card'); if (cb) cb.focus({ preventScroll: true });
-    ljSay('Você comprou ' + c.nome + (inf.holo ? ' (versão holográfica)' : '') + (had ? ' (já tinha, agora são ' + (had + 1) + ').' : ': carta nova no álbum!') + ' Fragmentos restantes: ' + album.points + '.');
+    ljSay('Você comprou ' + c.nome + (inf.gold ? ' (versão gold rosé)' : inf.holo ? ' (versão holográfica)' : '') + (had ? ' (já tinha, agora são ' + (had + 1) + ').' : ': carta nova no álbum!') + ' Fragmentos restantes: ' + album.points + '.');
   }
   function sellOne(i) {
     var c = CARDS[i];
@@ -1874,6 +1908,40 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
   });
   sellList.addEventListener('click', function (e) {
     var b = e.target.closest('button[data-i]'); if (b) sellOne(Number(b.dataset.i));
+  });
+  /* botão secreto da loja: 4 toques mostram (ou escondem) a prévia da Tatahouine em gold rosé; só visualização */
+  var prevSec = $('#lj-prev'), prevGrid = $('#prev-grid'), goldBtn = $('#lj-gold'), viewPrev = null, gN = 0, gT = 0;
+  function goldPrevHide() { if (!prevSec) return; prevSec.hidden = true; prevGrid.textContent = ''; viewPrev = null; }
+  function goldPrevShow() {
+    var gi = 0; CARDS.forEach(function (c, q) { if (c.codigo === 'A01') gi = q; });
+    var c = CARDS[gi];
+    prevGrid.textContent = '';
+    var li = document.createElement('li'); li.dataset.slot = String(gi);
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'card'; b.dataset.i = String(gi);
+    b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-label', c.nome + ', carta ' + c.codigo + ', versão gold rosé, apenas visualização');
+    var th = document.createElement('span'); th.className = 'thumb';
+    var im = new Image(); im.src = miniUrl(c); im.alt = ''; im.decoding = 'async'; im.width = 420; im.height = 588; im.draggable = false;
+    th.appendChild(im); addHolo(th, true, true);
+    var cap = document.createElement('span'); cap.className = 'cap';
+    var code = document.createElement('b'); code.className = c.tipo; code.textContent = c.codigo;
+    cap.appendChild(code); cap.appendChild(document.createTextNode(c.curto || c.nome));
+    b.appendChild(th); b.appendChild(cap); li.appendChild(b);
+    var gt = document.createElement('span'); gt.className = 'tag goldtag'; gt.setAttribute('aria-hidden', 'true'); gt.textContent = '✦ Gold'; li.appendChild(gt);
+    prevGrid.appendChild(li);
+    viewPrev = makeView(prevGrid, [gi], function () { return 'gold'; });
+    prevSec.hidden = false;
+    prevSec.scrollIntoView({ behavior: reduce() ? 'auto' : 'smooth', block: 'center' });
+    ljSay('Prévia da carta ' + c.nome + ' em gold rosé. Toque nela para ver de perto.');
+  }
+  goldBtn.addEventListener('click', function () {
+    clearTimeout(gT); gN++;
+    if (gN < 4) { gT = setTimeout(function () { gN = 0; }, 2500); return; }
+    gN = 0;
+    if (prevSec.hidden) goldPrevShow(); else { goldPrevHide(); ljSay('Prévia escondida.'); }
+  });
+  prevGrid.addEventListener('click', function (e) {
+    var b = e.target.closest('.card');
+    if (b && viewPrev) openCard(Number(b.dataset.i), viewPrev);
   });
   buyPack.addEventListener('click', function () {
     if ((album.points || 0) < BOOSTER_PRICE) { ljSay('Fragmentos insuficientes: faltam ' + (BOOSTER_PRICE - album.points) + ' para comprar um booster.'); return; }
@@ -1900,7 +1968,8 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
     var c = CARDS[i], have = album.owned[c.codigo] || 0;
     if (f === 'tenho') return have > 0;
     if (f === 'faltando') return have === 0;
-    if (f === 'holo') return have > 0 && !!album.holo[c.codigo];
+    if (f === 'holo') return have > 0 && !!(album.holo[c.codigo] || album.gold[c.codigo]);
+    if (f === 'gold') return have > 0 && !!album.gold[c.codigo];
     if (f === 'repetidas') return have > 1;
     if (f === 'fav') return have > 0 && isFav(c.codigo);
     if (f === 'c' || f === 'a' || f === 'n') return c.tipo === f;
@@ -1912,7 +1981,7 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
     if (s === 'codigo') return idx;
     var have = function (i) { return album.owned[CARDS[i].codigo] || 0; };
     var rank = function (i) { return TIER_RANK[tierKey(i)]; };
-    var hol = function (i) { return album.holo[CARDS[i].codigo] ? 1 : 0; };
+    var hol = function (i) { return album.gold[CARDS[i].codigo] ? 2 : album.holo[CARDS[i].codigo] ? 1 : 0; };
     var fv = function (i) { return isFav(CARDS[i].codigo) ? 1 : 0; };
     idx.sort(function (a, b) {
       var oa = have(a) > 0 ? 0 : 1, ob = have(b) > 0 ? 0 : 1;
@@ -2029,6 +2098,7 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
     { id: 'h3',   g: 'Holográficas', t: 'Arco-íris', d: 'Consiga 3 cartas holográficas diferentes.', max: 3, r: 60, v: function () { return Object.keys(album.holo).length; } },
     { id: 'h6',   g: 'Holográficas', t: 'Coleção cintilante', d: 'Consiga 6 cartas holográficas diferentes.', max: 6, r: 100, v: function () { return Object.keys(album.holo).length; } },
     { id: 'hrar', g: 'Holográficas', t: 'Holo de peso', d: 'Consiga a versão holo de uma carta épica ou lendária.', max: 1, r: 80, v: function () { return CARDS.some(function (c, i) { return (tierKey(i) === 'epica' || tierKey(i) === 'lendaria') && album.holo[c.codigo]; }) ? 1 : 0; } },
+    { id: 'gd1',  g: 'Holográficas', t: 'Ouro rosé', d: 'Consiga 1 carta gold rosé.', max: 1, r: 150, v: function () { return Object.keys(album.gold).length; } },
     { id: 'b1',   g: 'Boosters', t: 'Primeiro booster', d: 'Abra 1 booster.', max: 1, r: 10, v: function () { return album.packs; } },
     { id: 'b10',  g: 'Boosters', t: 'Abridor de pacotes', d: 'Abra 10 boosters.', max: 10, r: 30, v: function () { return album.packs; } },
     { id: 'b30',  g: 'Boosters', t: 'Colecionador de pacotes', d: 'Abra 30 boosters.', max: 30, r: 80, v: function () { return album.packs; } },
@@ -2341,6 +2411,7 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
     curScreen = name;
     if (name !== 'booster') packChain = 0;
     forceClose();
+    if (name !== 'loja') goldPrevHide();
     Object.keys(SCREENS).forEach(function (k) { SCREENS[k].hidden = (k !== name); });
     secret.hidden = (name !== 'colecao'); skipLink.hidden = (name !== 'colecao');
     window.scrollTo(0, 0);
@@ -2364,8 +2435,8 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
   var packWrap = $('#pack-wrap'), pack = $('#pack'), pkTop = $('#pk-top'), pkBody = $('#pk-body'), pkBeam = $('#pk-beam');
   var pulled = $('#pulled'), bActions = $('#bactions'), packHint = $('#pack-hint'), liveB = $('#live-b');
   var bState = 'idle';      /* idle | pack | opening | opened */
-  var bRun = 0, bAnims = [], pullList = [], pullHolo = [], viewPull = null, chosen = false;
-  function pullView() { return makeView(pulled, pullList, function (i) { return !!pullHolo[pullList.indexOf(i)]; }); }
+  var bRun = 0, bAnims = [], pullList = [], pullHolo = [], pullGold = [], viewPull = null, chosen = false;
+  function pullView() { return makeView(pulled, pullList, function (i) { var k = pullList.indexOf(i); return pullGold[k] ? 'gold' : pullHolo[k] ? 'holo' : false; }); }
   var bsFree = $('#bs-free'), bsWait = $('#bs-wait'), alBooster = $('#al-booster'), lastLeft = 0, curPaid = false;
 
   function fmtW(ms) { var t = Math.ceil(ms / 1000), m = Math.floor(t / 60), q = t % 60; return (m < 10 ? '0' : '') + m + ':' + (q < 10 ? '0' : '') + q; }
@@ -2403,10 +2474,10 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
     Array.prototype.forEach.call(pulled.children, function (li, k) {
       var cb = li.querySelector('.card'), ci = Number(cb.dataset.i), c = CARDS[ci], had = album.owned[c.codigo] || 0;
       var tg = document.createElement('span'); tg.className = 'tag ' + (had ? 'dup' : 'new'); tg.setAttribute('aria-hidden', 'true');
-      var holoDup = !!(pullHolo[k] && had && album.holo[c.codigo]);   /* holo que você já tem: estrela na etiqueta */
+      var holoDup = !!(had && ((pullHolo[k] && album.holo[c.codigo]) || (pullGold[k] && album.gold[c.codigo])));   /* holo que você já tem: estrela na etiqueta */
       tg.textContent = had ? (holoDup ? '✦ ' : '') + 'Repetida · ×' + had : 'Nova!'; li.appendChild(tg);
       cb.setAttribute('aria-label', cb.getAttribute('aria-label') + (had ? ', repetida, você já tem ' + had + (had === 1 ? ' cópia' : ' cópias') + ' no álbum' + (holoDup ? ', e já tem a versão holográfica' : '') : ', nova no álbum'));
-      if (pullHolo[k]) { var th2 = document.createElement('span'); th2.className = 'tag holotag'; th2.setAttribute('aria-hidden', 'true'); th2.textContent = '✦ Holo'; li.appendChild(th2); }
+      if (pullHolo[k] || pullGold[k]) { var th2 = document.createElement('span'); th2.className = 'tag ' + (pullGold[k] ? 'goldtag' : 'holotag'); th2.setAttribute('aria-hidden', 'true'); th2.textContent = pullGold[k] ? '✦ Gold' : '✦ Holo'; li.appendChild(th2); }
       var pk = document.createElement('button'); pk.type = 'button'; pk.className = 'btn pick'; pk.textContent = 'Escolher'; pk.dataset.i = String(ci);
       pk.setAttribute('aria-label', 'Escolher ' + c.nome + ', carta ' + c.codigo + ', para levar ao álbum');
       li.appendChild(pk);
@@ -2419,7 +2490,7 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
   function restorePending() {
     var idx = album.pending.map(function (k) { for (var i = 0; i < N; i++) if (CARDS[i].codigo === k) return i; return -1; });
     if (idx.some(function (i) { return i < 0; })) { album.pending = null; saveAlbum(); return; }
-    pullList = idx; pullHolo = album.pendingHolo ? album.pendingHolo.slice() : idx.map(function () { return false; }); buildPulled(pullList); viewPull = pullView();
+    pullList = idx; pullHolo = album.pendingHolo ? album.pendingHolo.slice() : idx.map(function () { return false; }); pullGold = album.pendingGold ? album.pendingGold.slice() : idx.map(function () { return false; }); buildPulled(pullList); viewPull = pullView();
     bIntro.hidden = true; packWrap.hidden = true; packHint.hidden = true;
     pulled.hidden = false; pulled.inert = false;
     bState = 'opened'; btop.hidden = true;
@@ -2473,11 +2544,11 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'card'; b.dataset.i = String(i);
       b.setAttribute('aria-haspopup', 'dialog');
-      b.setAttribute('aria-label', c.nome + ', carta ' + c.codigo + ', ' + c.classe + (pullHolo[k] ? ', versão holográfica' : ''));
+      b.setAttribute('aria-label', c.nome + ', carta ' + c.codigo + ', ' + c.classe + (pullGold[k] ? ', versão gold rosé' : pullHolo[k] ? ', versão holográfica' : ''));
       var th = document.createElement('span'); th.className = 'thumb';
       var im = new Image(); im.src = miniUrl(c); im.alt = ''; im.decoding = 'async'; im.width = 420; im.height = 588; im.draggable = false;
       th.appendChild(im);
-      if (pullHolo[k]) addHolo(th, true);
+      if (pullHolo[k] || pullGold[k]) addHolo(th, true, !!pullGold[k]);
       var cap = document.createElement('span'); cap.className = 'cap';
       var code = document.createElement('b'); code.className = c.tipo; code.textContent = c.codigo;
       cap.appendChild(code); cap.appendChild(document.createTextNode(c.curto || c.nome));
@@ -2495,7 +2566,7 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
     bAnims.forEach(function (a) { try { a.cancel(); } catch (_) {} });
     bAnims = [];
     bState = 'idle';
-    pullList = []; pullHolo = []; viewPull = null;
+    pullList = []; pullHolo = []; pullGold = []; viewPull = null;
     pulled.hidden = true; pulled.inert = false; pulled.textContent = '';
     packWrap.hidden = true; packWrap.classList.remove('floating'); packWrap.style.animationPlayState = '';
     pkTop.classList.remove('torn'); pkBody.classList.remove('torn');
@@ -2512,7 +2583,7 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
     curPaid = true;
     var my = ++bRun;
     bState = 'pack';
-    pullList = draw5(); pullHolo = pullList.map(function () { return Math.random() < 0.05; }); buildPulled(pullList); viewPull = pullView();
+    pullList = draw5(); pullGold = pullList.map(function () { return Math.random() < GOLD_P; }); pullHolo = pullList.map(function (_, k) { return !pullGold[k] && Math.random() < 0.05; }); buildPulled(pullList); viewPull = pullView();
     bIntro.hidden = true; bActions.hidden = true; packHint.hidden = true;
     packWrap.hidden = false; packWrap.classList.remove('floating'); packWrap.style.animationPlayState = '';
     pack.disabled = false;
@@ -2537,7 +2608,7 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
     bState = 'opening';
     album.credits = Math.max(0, (album.credits || 0) - 1);
     if (pullHolo.some(Boolean)) album.stats.holoSeen++;
-    album.pending = pullList.map(function (i) { return CARDS[i].codigo; }); album.pendingHolo = pullHolo.slice();
+    album.pending = pullList.map(function (i) { return CARDS[i].codigo; }); album.pendingHolo = pullHolo.slice(); album.pendingGold = pullGold.slice();
     saveAlbum(); refreshWait();
     pack.disabled = true; packHint.hidden = true;
     packWrap.style.animationPlayState = 'paused';
@@ -2605,7 +2676,7 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
   function choose(i) {
     if (bState !== 'opened' || chosen) return;
     chosen = true;
-    var hol = !!pullHolo[pullList.indexOf(i)], isNew = commitOne(i, hol), c = CARDS[i], n = album.owned[c.codigo];
+    var k0 = pullList.indexOf(i), hol = !!pullHolo[k0], gld = !!pullGold[k0], isNew = commitOne(i, hol, gld), c = CARDS[i], n = album.owned[c.codigo];
     Array.prototype.forEach.call(pulled.children, function (li) {
       var cb = li.querySelector('.card'), pk = li.querySelector('.pick');
       if (Number(cb.dataset.i) === i) {
@@ -2614,9 +2685,10 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
     });
     var msg = isNew ? c.nome + ' entrou no álbum.' : c.nome + ' já estava no álbum (agora você tem ' + n + ').';
     if (hol) msg += ' A versão holográfica foi adicionada.';
+    if (gld) msg += ' A versão gold rosé foi adicionada.';
     bsum.innerHTML = ''; var bb = document.createElement('b'); bb.textContent = c.nome; bsum.appendChild(bb);
     bsum.appendChild(document.createTextNode(isNew ? ' entrou no álbum' : ' já estava no álbum (×' + n + ')'));
-    bsum.appendChild(document.createTextNode((hol ? ' · versão holográfica ✦' : '') + ' · álbum: ' + ownedCount() + '/' + N));
+    bsum.appendChild(document.createTextNode((hol ? ' · versão holográfica ✦' : '') + (gld ? ' · versão gold rosé ✦' : '') + ' · álbum: ' + ownedCount() + '/' + N));
     refreshWait();
     sayB(msg + ' Álbum: ' + ownedCount() + ' de ' + N + '.');
     bsAgain.focus({ preventScroll: true });
