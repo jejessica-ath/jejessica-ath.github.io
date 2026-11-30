@@ -9,7 +9,7 @@
 body { margin: 0; font: 14px system-ui, sans-serif; }
 img { max-width: 100%; }
 </style>
-<!-- build-2026-11-29g: relâmpago e holo na loja, favoritas; etiqueta Holo visível -->
+<!-- build-2026-11-30d: código leva boosters e loja, aviso de missão, resgatar todas, carregamento leve -->
 <title>Cartas de Meteoritos e Impactitos</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -146,19 +146,19 @@ h1 .g { color: var(--gold); }
 
 /* Carta em foco */
 .stage {
-  --fw: min(88vw, 480px, calc((100vh - 265px) * .714286));
-  --tvh: calc(100vh - 265px);
+  --fw: min(88vw, 480px, calc((100vh - 309px) * .714286));
+  --tvh: calc(100vh - 309px);
   position: fixed; inset: 0; z-index: 20;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
-  padding-top: max(16px, env(safe-area-inset-top, 0px));
+  padding-top: calc(env(safe-area-inset-top, 0px) + 60px);   /* faixa do botão X: a carta nunca passa por baixo dele */
   padding-right: max(16px, env(safe-area-inset-right, 0px));
   padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));
   padding-left: max(16px, env(safe-area-inset-left, 0px));
 }
 @supports (height: 100dvh) {
   .stage {
-    --fw: min(88vw, 480px, calc((100dvh - 265px) * .714286));
-    --tvh: calc(100dvh - 265px);
+    --fw: min(88vw, 480px, calc((100dvh - 309px) * .714286));
+    --tvh: calc(100dvh - 309px);
   }
 }
 .backdrop {
@@ -238,8 +238,11 @@ h1 .g { color: var(--gold); }
   .textview dd { margin-bottom: 8px; }
 }
 
+@media (max-height: 640px) and (orientation: portrait) { .stage { gap: 8px; } }
+@media (max-height: 600px) and (orientation: portrait) { .stage { --fw: min(88vw, 480px, calc((100vh - 330px) * .714286)); --tvh: calc(100vh - 330px); } }
+@supports (height: 100dvh) { @media (max-height: 600px) and (orientation: portrait) { .stage { --fw: min(88vw, 480px, calc((100dvh - 330px) * .714286)); --tvh: calc(100dvh - 330px); } } }
 @media (max-height: 520px) and (orientation: landscape) {
-  .stage { flex-direction: row; gap: 28px; --fw: calc((100vh - 40px) * .714286); --tvh: calc(100vh - 40px); }
+  .stage { flex-direction: row; gap: 28px; --fw: calc((100vh - 40px) * .714286); --tvh: calc(100vh - 40px); padding-top: max(16px, env(safe-area-inset-top, 0px)); }
   .controls { width: auto; }
   .tip { display: none; }
   .textview { width: min(60vw, 560px); }
@@ -454,6 +457,9 @@ h1:focus { outline: none; }
 .daily h3 { margin: 0; font: 500 1.05rem var(--font-display); letter-spacing: .16em; text-transform: uppercase; color: var(--gold); text-align: center; }
 .daily.done h3::after { content: " ✓"; }
 .daily .album-grid { margin: 4px 0 0; }
+.mlvl { margin-left: 8px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-dim); font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; vertical-align: .1em; }
+.mall { margin: 0; display: flex; justify-content: center; }
+.mlead { margin: 0; text-align: center; color: var(--ink-dim); font-size: .88rem; max-width: 46ch; }
 .favstar { position: absolute; z-index: 2; left: -6px; top: -8px; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: rgba(20, 24, 54, .95); border: 1px solid var(--gold); color: var(--gold); font-size: 1rem; line-height: 1; box-shadow: 0 2px 10px rgba(0, 0, 0, .55); pointer-events: none; }
 #btn-fav[aria-pressed="true"] { background: rgba(246, 198, 26, .2); border-color: var(--gold); color: var(--gold); }
 .flashline { margin: 0 0 8px; padding: 2px 10px; border-radius: 999px; background: linear-gradient(100deg, #ffd23a, #ff9f1c); color: #1a1300; font: 700 .72rem/1.6 var(--font-display); letter-spacing: .08em; text-transform: uppercase; align-self: center; }
@@ -678,7 +684,8 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
     <div class="bmain">
       <div class="bstage" id="bstage">
         <div class="bintro" id="bintro">
-          <button id="bs-open" class="btn primary big" type="button">Abrir booster?</button>
+          <button id="bs-free" class="btn primary big" type="button">Booster gratuito</button>
+          <button id="bs-open" class="btn big" type="button">Abrir booster guardado</button>
           <p class="bwait" id="bs-wait" hidden></p>
           <p class="bnote">Cada booster traz 5 cartas sorteadas entre as <span id="total2">22</span> da coleção.</p>
         </div>
@@ -738,6 +745,7 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
         </div>
         <div class="invbtns">
           <button id="inv-open" class="btn primary" type="button">Abrir booster guardado</button>
+          <button id="inv-free" class="btn" type="button">Booster gratuito</button>
           <button id="inv-buy1" class="btn" type="button"></button>
           <button id="inv-buy5" class="btn" type="button"></button>
         </div>
@@ -772,7 +780,7 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
       <button id="al-lite" class="btn litebtn" type="button" aria-pressed="false" hidden></button>
       <ul class="album-grid" id="album-grid" role="list"></ul>
       <div class="bactions">
-        <button id="al-booster" class="btn primary" type="button">Abrir um booster?</button>
+        <button id="al-booster" class="btn primary" type="button">Booster gratuito</button>
         <button id="al-shop" class="btn" type="button">Loja</button>
         <button id="al-missoes" class="btn" type="button">Missões</button>
         <button id="al-coll" class="btn" type="button">Ver coleção</button>
@@ -837,6 +845,8 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
     <div class="amain">
       <h2 id="ms-title" class="atitle" tabindex="-1">Missões e conquistas</h2>
       <p class="acount"><svg class="fr big" aria-hidden="true"><use href="#fragIco"/></svg> <b id="ms-points">0</b> fragmentos</p>
+      <p class="mlead">As missões fixas contam uma única vez: depois de cumpridas, continuam cumpridas, mesmo que você venda cartas ou gaste fragmentos.</p>
+      <p class="mall"><button id="ms-all" class="btn primary" type="button" disabled>Resgatar todas</button></p>
       <p class="anote" id="ms-msg" role="status"></p>
       <div id="ms-list" class="mwrap"></div>
     </div>
@@ -879,7 +889,6 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
         <span>Ler em texto</span>
       </button>
-      <button id="btn-fav" class="btn" type="button" aria-pressed="false" hidden><span>☆ Favorita</span></button>
     </div>
     <div class="row">
       <button id="btn-prev" class="btn icon" type="button" aria-label="Carta anterior">
@@ -889,6 +898,7 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
       <button id="btn-next" class="btn icon" type="button" aria-label="Próxima carta">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
       </button>
+      <button id="btn-fav" class="btn" type="button" aria-pressed="false" hidden><span>☆ Favorita</span></button>
     </div>
     <p class="tip" id="tip"><span>Toque na carta ou arraste para girar.</span><span class="tip-kbd"> Esc fecha · ← e → trocam de carta.</span></p>
   </div>
@@ -1030,7 +1040,7 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
     b.setAttribute('aria-label', c.nome + ', carta ' + c.codigo + ', ' + c.classe);
 
     var th = document.createElement('span'); th.className = 'thumb';
-    var im = new Image(); im.src = miniUrl(c); im.alt = ''; im.decoding = 'async'; im.width = 420; im.height = 588; im.draggable = false;
+    var im = new Image(); im.src = miniUrl(c); im.alt = ''; im.decoding = 'async'; im.loading = 'lazy'; im.width = 420; im.height = 588; im.draggable = false;
     th.appendChild(im);
 
     var cap = document.createElement('span'); cap.className = 'cap';
@@ -1435,11 +1445,14 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
   /* ---------- Álbum pessoal (guardado no navegador) ---------- */
   var STORE_KEY = 'cartas-meteoritos-album-v1';
   var WAIT = 30 * 60 * 1000;
-  var album = { owned: {}, packs: 0, next: 0, pending: null, pendingHolo: null, holo: {}, holoOff: {}, points: 0, credits: 0, seed: 0, bought: null, claimed: {}, stats: { sold: 0, bought: 0 }, daily: null, dailyCount: 0, favs: [] }, storageOk = true;
+  var STAT_KEYS = ['sold', 'bought', 'spent', 'shopVisits', 'favMarks', 'freeClaims', 'boostersBought', 'chain', 'flash', 'holoBought', 'holoGot', 'holoSeen', 'rareGot'];
+  function newStats() { var o = {}; STAT_KEYS.forEach(function (k) { o[k] = 0; }); return o; }
+  var packChain = 0;     /* boosters abertos em sequência, sem sair da tela do booster */
+  var album = { owned: {}, packs: 0, next: 0, pending: null, pendingHolo: null, holo: {}, holoOff: {}, points: 0, credits: 0, seed: 0, bought: null, claimed: {}, done: {}, stats: newStats(), daily: null, dailyCount: 0, favs: [], dm: null }, storageOk = true;
   var KEYS = {}; CARDS.forEach(function (c) { KEYS[c.codigo] = 1; });
 
   function cleanAlbum(o) {
-    var r = { owned: {}, packs: 0, next: 0, pending: null, pendingHolo: null, holo: {}, holoOff: {}, points: 0, credits: 0, seed: 0, bought: null, claimed: {}, stats: { sold: 0, bought: 0 }, daily: null, dailyCount: 0, favs: [] };
+    var r = { owned: {}, packs: 0, next: 0, pending: null, pendingHolo: null, holo: {}, holoOff: {}, points: 0, credits: 0, seed: 0, bought: null, claimed: {}, done: {}, stats: newStats(), daily: null, dailyCount: 0, favs: [], dm: null };
     if (o && typeof o === 'object') {
       var ow = (o.owned && typeof o.owned === 'object') ? o.owned : {};
       Object.keys(ow).forEach(function (k) {
@@ -1464,7 +1477,15 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
       if (o.claimed && typeof o.claimed === 'object') Object.keys(o.claimed).forEach(function (k) { if (MISSION_IDS[k] === 1 && o.claimed[k]) r.claimed[k] = true; });
       if (Array.isArray(o.favs)) o.favs.forEach(function (k) { if (KEYS[k] === 1 && r.favs.indexOf(k) < 0 && r.favs.length < MAX_FAVS) r.favs.push(k); });
       var stt = (o.stats && typeof o.stats === 'object') ? o.stats : {};
-      ['sold', 'bought'].forEach(function (f) { var v = Math.floor(Number(stt[f])); if (v > 0) r.stats[f] = Math.min(v, 99999); });
+      STAT_KEYS.forEach(function (f) { var v = Math.floor(Number(stt[f])); if (v > 0) r.stats[f] = Math.min(v, 99999); });
+      if (o.done && typeof o.done === 'object') Object.keys(o.done).forEach(function (k) { if (MISSION_IDS[k] === 1 && o.done[k]) r.done[k] = true; });
+      Object.keys(r.claimed).forEach(function (k) { r.done[k] = true; });
+      var dmo = o.dm;
+      if (dmo && typeof dmo === 'object' && /^\d{4}-\d{2}-\d{2}$/.test(String(dmo.day))) {
+        var dbase = {}; DM_KEYS.forEach(function (k) { var v = Math.floor(Number(dmo.base && dmo.base[k])); dbase[k] = v > 0 ? Math.min(v, 999999) : 0; });
+        var dcl = []; (Array.isArray(dmo.claimed) ? dmo.claimed : []).forEach(function (id) { if (DAILY_IDS[id] === 1 && dcl.indexOf(id) < 0 && dcl.length < 3) dcl.push(id); });
+        r.dm = { day: String(dmo.day), base: dbase, claimed: dcl, bonus: dmo.bonus === true };
+      }
       if (o.daily && typeof o.daily === 'object' && /^\d{4}-\d{2}-\d{2}$/.test(String(o.daily.day))) r.daily = { day: String(o.daily.day), done: o.daily.done === true };
       var dcn = Math.floor(Number(o.dailyCount)); if (dcn > 0) r.dailyCount = Math.min(dcn, 99999);
       ['holo', 'holoOff'].forEach(function (f) {
@@ -1479,12 +1500,14 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
     catch (_) { storageOk = false; }
   }
   function saveAlbum() {
+    if (typeof latchMissions === 'function') latchMissions();
+    if (typeof checkNotices === 'function') checkNotices();
     try { localStorage.setItem(STORE_KEY, JSON.stringify(album)); return true; }
     catch (_) { storageOk = false; return false; }
   }
   function ownedCount() { return Object.keys(album.owned).length; }
   function albumCode() {
-    try { return 'MET1-' + btoa(JSON.stringify({ o: album.owned, p: album.packs, h: Object.keys(album.holo), s: album.points, m: Object.keys(album.claimed), d: album.dailyCount, t: [album.stats.sold, album.stats.bought], f: album.favs })); } catch (_) { return ''; }
+    try { return 'MET1-' + btoa(JSON.stringify({ o: album.owned, p: album.packs, h: Object.keys(album.holo), s: album.points, m: Object.keys(album.claimed), d: album.dailyCount, t: STAT_KEYS.map(function (k) { return album.stats[k]; }), f: album.favs, e: Object.keys(album.done), c: album.credits || 0, sd: album.seed || 0, ho: Object.keys(album.holoOff) })); } catch (_) { return ''; }
   }
   function parseCode(txt) {
     try {
@@ -1494,7 +1517,10 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
       var hm = {}; ((o && Array.isArray(o.h)) ? o.h : []).forEach(function (k) { hm[k] = true; });
       var cm = {}; ((o && Array.isArray(o.m)) ? o.m : []).forEach(function (k) { cm[k] = true; });
       var tt = (o && Array.isArray(o.t)) ? o.t : [];
-      return cleanAlbum({ owned: o && o.o, packs: o && o.p, holo: hm, points: o && o.s, claimed: cm, dailyCount: o && o.d, stats: { sold: tt[0], bought: tt[1] }, favs: o && o.f });
+      var sobj = {}; STAT_KEYS.forEach(function (k, ix) { sobj[k] = tt[ix]; });
+      var dn = {}; ((o && Array.isArray(o.e)) ? o.e : []).forEach(function (k) { dn[k] = true; });
+      var hoo = {}; ((o && Array.isArray(o.ho)) ? o.ho : []).forEach(function (k) { hoo[k] = true; });
+      return cleanAlbum({ owned: o && o.o, packs: o && o.p, holo: hm, holoOff: hoo, points: o && o.s, credits: o && o.c, seed: o && o.sd, claimed: cm, dailyCount: o && o.d, stats: sobj, done: dn, favs: o && o.f });
     } catch (_) { return null; }
   }
 
@@ -1549,7 +1575,7 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
         b.setAttribute('aria-haspopup', 'dialog');
         b.setAttribute('aria-label', c.nome + ', carta ' + c.codigo + ', ' + c.classe + (album.holo[c.codigo] ? ', versão holográfica disponível' : '') + (have > 1 ? ', você tem ' + have + ' cópias' : '') + (isFav(c.codigo) ? ', favorita' : ''));
         var th = document.createElement('span'); th.className = 'thumb';
-        var im = new Image(); im.src = miniUrl(c); im.alt = ''; im.decoding = 'async'; im.width = 420; im.height = 588; im.draggable = false;
+        var im = new Image(); im.src = miniUrl(c); im.alt = ''; im.decoding = 'async'; im.loading = 'lazy'; im.width = 420; im.height = 588; im.draggable = false;
         th.appendChild(im);
         if (album.holo[c.codigo]) addHolo(th, !album.holoOff[c.codigo]);
         var cap = document.createElement('span'); cap.className = 'cap';
@@ -1596,6 +1622,9 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
     album.pendingHolo = null;
     album.owned[k] = Math.min(had + 1, 999);
     album.packs++; album.pending = null;
+    packChain++; album.stats.chain = Math.max(album.stats.chain, packChain);
+    if (holo) album.stats.holoGot++;
+    if (TIER_RANK[tierKey(i)] >= 2) album.stats.rareGot++;
     saveAlbum(); refreshCounts();
     return had === 0;
   }
@@ -1621,8 +1650,14 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
     Object.keys(r.claimed).forEach(function (k) { album.claimed[k] = true; });
     r.favs.forEach(function (k) { if (album.favs.indexOf(k) < 0 && album.favs.length < MAX_FAVS) album.favs.push(k); });
     album.dailyCount = Math.max(album.dailyCount || 0, r.dailyCount);
-    album.stats.sold = Math.max(album.stats.sold, r.stats.sold); album.stats.bought = Math.max(album.stats.bought, r.stats.bought);
-    saveAlbum(); refreshCounts(); renderAlbum();
+    STAT_KEYS.forEach(function (k) { album.stats[k] = Math.max(album.stats[k], r.stats[k]); });
+    Object.keys(r.done).forEach(function (k) { album.done[k] = true; });
+    album.credits = Math.min(MAX_CREDITS, Math.max(album.credits || 0, r.credits || 0));   /* boosters guardados */
+    if (r.seed) album.seed = r.seed;   /* a loja fica igual à do aparelho de origem */
+    Object.keys(r.holoOff).forEach(function (k) { if (album.holo[k]) album.holoOff[k] = true; });
+    muteN = true;
+    ensureDay(true);   /* recomeça a contagem das missões do dia a partir dos números restaurados */
+    saveAlbum(); muteN = false; noticed = doneNow(); refreshCounts(); refreshWait(); renderAlbum();
     alPaste.value = '';
     albumMsg('Álbum restaurado: ' + (ownedCount() - before) + ' carta(s) nova(s), total de ' + ownedCount() + ' de ' + N + '.');
   });
@@ -1647,7 +1682,8 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
       return;
     }
     disarm();
-    album = { owned: {}, packs: 0, next: album.next, pending: album.pending, pendingHolo: album.pendingHolo, holo: {}, holoOff: {}, points: 0, credits: album.credits, seed: album.seed, bought: album.bought, claimed: {}, stats: { sold: 0, bought: 0 }, daily: album.daily, dailyCount: 0, favs: [] };
+    album = { owned: {}, packs: 0, next: album.next, pending: album.pending, pendingHolo: album.pendingHolo, holo: {}, holoOff: {}, points: 0, credits: album.credits, seed: album.seed, bought: album.bought, claimed: {}, done: {}, stats: newStats(), daily: album.daily, dailyCount: 0, favs: [], dm: album.dm ? { day: album.dm.day, base: {}, claimed: album.dm.claimed, bonus: album.dm.bonus } : null };
+    noticed = doneNow();
     saveAlbum(); refreshCounts(); renderAlbum();
     albumMsg('Álbum apagado.');
   });
@@ -1702,7 +1738,10 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
   /* plano da janela: quais ofertas são holo (5%), e se há evento relâmpago (1 em 8) com 30% ou 40% de desconto; tudo determinístico */
   var HOLO_SHOP = .05, FLASH_CHANCE = 1 / 8, HOLO_PRICE_X = 2, shopInfo = {};
   var ljFlash = $('#lj-flash');
+  var planCache = { key: '', plan: null };   /* o plano de uma janela é sempre o mesmo: calcula uma vez só */
   function shopPlan(slot) {
+    var pkey = (album.seed || 1) + ':' + slot;
+    if (planCache.key === pkey) return planCache.plan;
     var offers = offersFor(slot), info = {};
     var rnd = mulberry((((album.seed || 1) ^ Math.imul(slot + 1, 40503)) + 0x9E3779B1) >>> 0);
     offers.forEach(function (i) { info[i] = { holo: rnd() < HOLO_SHOP, disc: 0 }; });
@@ -1712,7 +1751,8 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
       info[i].base = buyOf(i) * (info[i].holo ? HOLO_PRICE_X : 1);
       info[i].price = Math.round(info[i].base * (100 - info[i].disc) / 100);
     });
-    return { offers: offers, info: info };
+    planCache = { key: pkey, plan: { offers: offers, info: info } };
+    return planCache.plan;
   }
   function flashAvail() {
     var slot = shopSlot(), plan = shopPlan(slot), got = (album.bought && album.bought.slot === slot) ? album.bought.codes : [];
@@ -1721,7 +1761,7 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
   function refreshFlash() {
     var on = flashAvail();
     ['open-loja', 'al-shop', 'bs-shop'].forEach(function (id) { var b = document.getElementById(id); if (b) b.classList.toggle('has-new', on); });
-    if (openLojaBtn) openLojaBtn.setAttribute('aria-label', 'Loja, ' + (album.points || 0) + ' fragmentos' + (on ? ', oferta relâmpago ativa' : ''));
+    if (openLojaBtn) { var lbl = 'Loja, ' + (album.points || 0) + ' fragmentos' + (on ? ', oferta relâmpago ativa' : ''); if (openLojaBtn.getAttribute('aria-label') !== lbl) openLojaBtn.setAttribute('aria-label', lbl); }
   }
   function tierSpan(i) { var t = document.createElement('span'); t.className = 'tier t-' + tierKey(i); t.textContent = tierOf(i).nome; return t; }
 
@@ -1804,6 +1844,8 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
     var had = album.owned[c.codigo] || 0;
     var bb = shopGrid.querySelector('li[data-slot="' + i + '"] .buy'), rc = bb ? bb.getBoundingClientRect() : null;
     album.points -= price; album.owned[c.codigo] = Math.min(had + 1, 999); album.bought.codes.push(c.codigo); album.stats.bought++;
+    album.stats.spent += price; if (inf.disc) album.stats.flash++; if (inf.holo) { album.stats.holoBought++; album.stats.holoGot++; }
+    if (TIER_RANK[tierKey(i)] >= 2) album.stats.rareGot++;
     if (inf.holo) { album.holo[c.codigo] = true; delete album.holoOff[c.codigo]; }
     saveAlbum(); renderShop();
     if (rc) sellFx(rc.left + rc.width / 2, rc.top, '−' + price);
@@ -1837,6 +1879,7 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
     if ((album.points || 0) < BOOSTER_PRICE) { ljSay('Fragmentos insuficientes: faltam ' + (BOOSTER_PRICE - album.points) + ' para comprar um booster.'); return; }
     if ((album.credits || 0) >= MAX_CREDITS) { ljSay('O inventário já guarda o máximo de ' + MAX_CREDITS + ' boosters. Abra alguns antes de comprar mais.'); return; }
     album.points -= BOOSTER_PRICE; album.credits = (album.credits || 0) + 1;
+    album.stats.spent += BOOSTER_PRICE; album.stats.boostersBought++;
     saveAlbum(); refreshCounts(); goTo('booster');
   });
 
@@ -1964,37 +2007,177 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
   function tierAll(t) { var n = 0; CARDS.forEach(function (c, i) { if (tierKey(i) === t) n++; }); return n; }
   var DHO = CARDS.filter(function (c) { return c.nome.indexOf('Dhofar') === 0; }).map(function (c) { return c.codigo; });
   var maxCopies = function () { var m = 0; Object.keys(album.owned).forEach(function (k) { m = Math.max(m, album.owned[k]); }); return m; };
+  function seriesOf(prefix) { return CARDS.filter(function (c) { return c.nome.indexOf(prefix) === 0; }).map(function (c) { return c.codigo; }); }
+  function haveCount(list) { return list.filter(function (k) { return album.owned[k]; }).length; }
+  var CHE = seriesOf('Chelyabinsk'), SFI = seriesOf('Santa Filomena'), NWA = seriesOf('NWA');
   var MISSIONS = [
     { id: 'c1',   g: 'Coleção', t: 'Primeiro achado', d: 'Tenha 1 carta no álbum.', max: 1, r: 10, v: ownedCount },
     { id: 'c8',   g: 'Coleção', t: 'Coleção em andamento', d: 'Reúna 8 cartas diferentes.', max: 8, r: 25, v: ownedCount },
     { id: 'c15',  g: 'Coleção', t: 'Quase lá', d: 'Reúna 15 cartas diferentes.', max: 15, r: 50, v: ownedCount },
     { id: 'call', g: 'Coleção', t: 'Álbum completo', d: 'Reúna todas as ' + N + ' cartas da coleção.', max: N, r: 200, v: ownedCount },
-    { id: 'dho',  g: 'Coleção', t: 'Série Dhofar', d: 'Reúna as ' + DHO.length + ' cartas Dhofar.', max: DHO.length, r: 60, v: function () { return DHO.filter(function (k) { return album.owned[k]; }).length; } },
+    { id: 'dho',  g: 'Coleção', t: 'Série Dhofar', d: 'Reúna as ' + DHO.length + ' cartas Dhofar.', max: DHO.length, r: 60, v: function () { return haveCount(DHO); } },
+    { id: 'che',  g: 'Coleção', t: 'Série Chelyabinsk', d: 'Reúna as ' + CHE.length + ' cartas Chelyabinsk.', max: CHE.length, r: 30, v: function () { return haveCount(CHE); } },
+    { id: 'sfi',  g: 'Coleção', t: 'Série Santa Filomena', d: 'Reúna as ' + SFI.length + ' cartas Santa Filomena.', max: SFI.length, r: 30, v: function () { return haveCount(SFI); } },
+    { id: 'nwa',  g: 'Coleção', t: 'Série NWA', d: 'Reúna as ' + NWA.length + ' cartas NWA.', max: NWA.length, r: 60, v: function () { return haveCount(NWA); } },
     { id: 'trio', g: 'Coleção', t: 'Trio', d: 'Tenha 3 cópias da mesma carta.', max: 3, r: 20, v: maxCopies },
+    { id: 'fav3', g: 'Coleção', t: 'Três favoritas', d: 'Marque 3 cartas como favoritas.', max: 3, r: 15, v: function () { return album.favs.length; } },
     { id: 'rara', g: 'Raridade', t: 'Achado raro', d: 'Tenha uma carta rara.', max: 1, r: 30, v: function () { return Math.min(1, tierHave('rara')); } },
     { id: 'raras', g: 'Raridade', t: 'Todas as raras', d: 'Reúna as ' + tierAll('rara') + ' cartas raras.', max: tierAll('rara'), r: 80, v: function () { return tierHave('rara'); } },
     { id: 'epica', g: 'Raridade', t: 'Carta épica', d: 'Tenha a carta épica da coleção.', max: tierAll('epica'), r: 50, v: function () { return tierHave('epica'); } },
     { id: 'lend', g: 'Raridade', t: 'Lendária', d: 'Tenha a carta lendária da coleção.', max: tierAll('lendaria'), r: 100, v: function () { return tierHave('lendaria'); } },
     { id: 'h1',   g: 'Holográficas', t: 'Brilho especial', d: 'Consiga 1 carta holográfica.', max: 1, r: 30, v: function () { return Object.keys(album.holo).length; } },
     { id: 'h3',   g: 'Holográficas', t: 'Arco-íris', d: 'Consiga 3 cartas holográficas diferentes.', max: 3, r: 60, v: function () { return Object.keys(album.holo).length; } },
+    { id: 'h6',   g: 'Holográficas', t: 'Coleção cintilante', d: 'Consiga 6 cartas holográficas diferentes.', max: 6, r: 100, v: function () { return Object.keys(album.holo).length; } },
+    { id: 'hrar', g: 'Holográficas', t: 'Holo de peso', d: 'Consiga a versão holo de uma carta épica ou lendária.', max: 1, r: 80, v: function () { return CARDS.some(function (c, i) { return (tierKey(i) === 'epica' || tierKey(i) === 'lendaria') && album.holo[c.codigo]; }) ? 1 : 0; } },
     { id: 'b1',   g: 'Boosters', t: 'Primeiro booster', d: 'Abra 1 booster.', max: 1, r: 10, v: function () { return album.packs; } },
-    { id: 'b5',   g: 'Boosters', t: 'Abridor de pacotes', d: 'Abra 5 boosters.', max: 5, r: 25, v: function () { return album.packs; } },
-    { id: 'b20',  g: 'Boosters', t: 'Mestre dos boosters', d: 'Abra 20 boosters.', max: 20, r: 80, v: function () { return album.packs; } },
+    { id: 'b10',  g: 'Boosters', t: 'Abridor de pacotes', d: 'Abra 10 boosters.', max: 10, r: 30, v: function () { return album.packs; } },
+    { id: 'b30',  g: 'Boosters', t: 'Colecionador de pacotes', d: 'Abra 30 boosters.', max: 30, r: 80, v: function () { return album.packs; } },
+    { id: 'b50',  g: 'Boosters', t: 'Mestre dos boosters', d: 'Abra 50 boosters.', max: 50, r: 150, v: function () { return album.packs; } },
+    { id: 'seq3', g: 'Boosters', t: 'Maratona de pacotes', d: 'Abra 3 boosters seguidos, sem sair da tela do booster.', max: 3, r: 40, v: function () { return album.stats.chain; } },
     { id: 'p1',   g: 'Loja', t: 'Primeira compra', d: 'Compre 1 carta na loja.', max: 1, r: 15, v: function () { return album.stats.bought; } },
     { id: 's1',   g: 'Loja', t: 'Primeira venda', d: 'Venda 1 carta repetida.', max: 1, r: 10, v: function () { return album.stats.sold; } },
     { id: 's5',   g: 'Loja', t: 'Negociante', d: 'Venda 5 cartas repetidas.', max: 5, r: 25, v: function () { return album.stats.sold; } },
+    { id: 'fla',  g: 'Loja', t: 'Caçador de ofertas', d: 'Compre uma carta com desconto relâmpago.', max: 1, r: 30, v: function () { return album.stats.flash; } },
+    { id: 'hsh',  g: 'Loja', t: 'Holo na vitrine', d: 'Compre uma carta holográfica na loja.', max: 1, r: 40, v: function () { return album.stats.holoBought; } },
+    { id: 'gas',  g: 'Loja', t: 'Grande comprador', d: 'Gaste 500 fragmentos na loja e no inventário.', max: 500, r: 60, v: function () { return album.stats.spent; } },
+    { id: 'acu',  g: 'Loja', t: 'Cofre cheio', d: 'Tenha 300 fragmentos ao mesmo tempo.', max: 300, r: 40, v: function () { return album.points || 0; } },
     { id: 'l1',   g: 'Carta do dia', t: 'Leitor curioso', d: 'Leia a carta do dia 1 vez.', max: 1, r: 10, v: function () { return album.dailyCount; } },
     { id: 'l3',   g: 'Carta do dia', t: 'Hábito de leitura', d: 'Leia a carta do dia em 3 dias diferentes.', max: 3, r: 30, v: function () { return album.dailyCount; } },
     { id: 'l7',   g: 'Carta do dia', t: 'Observador assíduo', d: 'Leia a carta do dia em 7 dias diferentes.', max: 7, r: 80, v: function () { return album.dailyCount; } }
   ];
   var MISSION_IDS = {}; MISSIONS.forEach(function (m) { MISSION_IDS[m.id] = 1; });
-  function mProg(m) { return Math.max(0, Math.min(m.max, m.v())); }
-  function missionsReady() { var n = 0; MISSIONS.forEach(function (m) { if (!album.claimed[m.id] && mProg(m) >= m.max) n++; }); return n; }
+  /* missão fixa cumprida uma vez fica cumprida para sempre, mesmo que o progresso volte a cair (vender cartas, gastar fragmentos) */
+  function latchMissions() {
+    if (!MISSIONS) return;
+    MISSIONS.forEach(function (m) { if (!album.done[m.id] && m.v() >= m.max) album.done[m.id] = true; });
+  }
+  /* aviso quando uma missão (fixa ou do dia) é concluída; o que já estava concluído ao abrir a página não avisa */
+  var noticed = null, muteN = false;
+  function doneNow() {
+    var o = {};
+    if (!MISSIONS || !DAILY_POOL) return o;
+    MISSIONS.forEach(function (m) { if (mDone(m)) o['f:' + m.id] = m.t; });
+    var dm = album.dm;
+    if (dm && dm.day === dayKey()) pickDaily(dm.day).forEach(function (x) { if (dm.claimed.indexOf(x.id) >= 0 || dmProg(x) >= x.max) o['d:' + dm.day + ':' + x.id] = x.t; });
+    return o;
+  }
+  function checkNotices() {
+    if (!noticed || muteN || !MISSIONS || !DAILY_POOL) return;
+    var now = doneNow(), fresh = [];
+    Object.keys(now).forEach(function (k) { if (!noticed[k]) { noticed[k] = 1; fresh.push(now[k]); } });
+    if (!fresh.length) return;
+    var msg = fresh.length === 1 ? 'Missão concluída: ' + fresh[0] + '.' : fresh.length + ' missões concluídas!';
+    setTimeout(function () {
+      var tail = curScreen === 'missoes' ? '' : ' Resgate em Missões.';
+      toast(msg + tail); say(msg + tail);
+    }, 1700);   /* espera um pouco para não cobrir o aviso da ação que concluiu a missão */
+  }
+  function mDone(m) { return !!(album.done[m.id] || album.claimed[m.id] || m.v() >= m.max); }
+  function mProg(m) { return mDone(m) ? m.max : Math.max(0, Math.min(m.max, m.v())); }
+
+  /* ----- missões do dia: as mesmas para todo mundo, 3 por dia (fácil, média, difícil) ----- */
+  var DM_KEYS = ['packs', 'dailyCount', 'sold', 'bought', 'spent', 'shopVisits', 'favMarks', 'freeClaims', 'boostersBought', 'holoGot', 'holoSeen', 'rareGot'];
+  var DM_REWARD = [8, 15, 25], DM_LVL = ['Fácil', 'Média', 'Difícil'];
+  var DAILY_POOL = [
+    { id: 'dl-ler',  lvl: 0, k: 'dailyCount', max: 1, t: 'Leia a carta do dia', d: 'Abra a carta do dia e leia o verso.' },
+    { id: 'dl-loja', lvl: 0, k: 'shopVisits', max: 1, t: 'Visite a loja', d: 'Entre na loja e veja as ofertas.' },
+    { id: 'dl-fav',  lvl: 0, k: 'favMarks', max: 1, t: 'Marque uma favorita', d: 'Marque uma carta do álbum como favorita.' },
+    { id: 'dl-free', lvl: 0, k: 'freeClaims', max: 1, t: 'Pegue o booster gratuito', d: 'Pegue o booster gratuito (a cada 30 minutos).' },
+    { id: 'dl-ab1',  lvl: 0, k: 'packs', max: 1, t: 'Abra 1 booster', d: 'Abra um booster e escolha uma carta.' },
+    { id: 'dl-ab3',  lvl: 1, k: 'packs', max: 3, t: 'Abra 3 boosters', d: 'Abra 3 boosters e escolha uma carta de cada.' },
+    { id: 'dl-v2',   lvl: 1, k: 'sold', max: 2, t: 'Venda 2 repetidas', d: 'Venda 2 cartas repetidas.' },
+    { id: 'dl-c1',   lvl: 1, k: 'bought', max: 1, t: 'Compre uma carta', d: 'Compre 1 carta na loja.' },
+    { id: 'dl-g80',  lvl: 1, k: 'spent', max: 80, t: 'Gaste 80 fragmentos', d: 'Gaste 80 fragmentos na loja ou no inventário.' },
+    { id: 'dl-b2',   lvl: 1, k: 'boostersBought', max: 2, t: 'Compre 2 boosters', d: 'Compre 2 boosters para o inventário.' },
+    { id: 'dl-hseen', lvl: 1, k: 'holoSeen', max: 1, t: 'Veja uma holo', d: 'Abra um booster que traga uma carta holográfica.' },
+    { id: 'dl-holo', lvl: 2, k: 'holoGot', max: 1, t: 'Leve uma holo', d: 'Leve para o álbum uma carta holográfica (de um booster ou da loja).' },
+    { id: 'dl-rara', lvl: 2, k: 'rareGot', max: 1, t: 'Leve uma carta rara', d: 'Leve para o álbum uma carta rara, épica ou lendária (de um booster ou da loja).' },
+    { id: 'dl-ab5',  lvl: 2, k: 'packs', max: 5, t: 'Abra 5 boosters', d: 'Abra 5 boosters e escolha uma carta de cada.' },
+    { id: 'dl-c3',   lvl: 2, k: 'bought', max: 3, t: 'Compre 3 cartas', d: 'Compre 3 cartas na loja.' },
+    { id: 'dl-g150', lvl: 2, k: 'spent', max: 150, t: 'Gaste 150 fragmentos', d: 'Gaste 150 fragmentos na loja ou no inventário.' },
+    { id: 'dl-v4',   lvl: 2, k: 'sold', max: 4, t: 'Venda 4 repetidas', d: 'Venda 4 cartas repetidas.' },
+    { id: 'dl-b3',   lvl: 2, k: 'boostersBought', max: 3, t: 'Compre 3 boosters', d: 'Compre 3 boosters para o inventário.' }
+  ];
+  var DAILY_IDS = {}; DAILY_POOL.forEach(function (m) { DAILY_IDS[m.id] = 1; });
+  function cnt(k) { return k === 'packs' ? album.packs : k === 'dailyCount' ? album.dailyCount : (album.stats[k] || 0); }
+  function snapDM() { var b = {}; DM_KEYS.forEach(function (k) { b[k] = cnt(k); }); return b; }
+  function dayHash(k) { var h = 11; for (var j = 0; j < k.length; j++) h = (Math.imul(h, 33) + k.charCodeAt(j)) | 0; return h; }
+  function pickDaily(day) {
+    var rnd = mulberry(dayHash(day) ^ 0x2545F491), used = {}, out = [];
+    [0, 1, 2].forEach(function (lvl) {
+      var c = DAILY_POOL.filter(function (m) { return m.lvl === lvl && !used[m.k]; });
+      var m = c[Math.floor(rnd() * c.length)]; used[m.k] = 1; out.push(m);
+    });
+    return out;
+  }
+  function ensureDay(force) {
+    var d = dayKey(), keep = (album.dm && album.dm.day === d) ? album.dm : null;
+    if (!keep || force) { album.dm = { day: d, base: snapDM(), claimed: keep ? keep.claimed : [], bonus: keep ? keep.bonus : false }; saveAlbum(); }
+    return album.dm;
+  }
+  function dmProg(m) { var dm = album.dm; return Math.max(0, Math.min(m.max, cnt(m.k) - ((dm && dm.base && dm.base[m.k]) || 0))); }
+  function dailyReady() {
+    var dm = album.dm; if (!dm || dm.day !== dayKey()) return 0;
+    return pickDaily(dm.day).filter(function (m) { return dm.claimed.indexOf(m.id) < 0 && dmProg(m) >= m.max; }).length;
+  }
+
+  var openMis = $('#open-missoes'), pillM = $('#pill-m'), alMis = $('#al-missoes');
+  var screenM = $('#screen-missoes'), msList = $('#ms-list'), msPoints = $('#ms-points'), msMsg = $('#ms-msg'), dmTimerEl = null;
+  function missionsReady() { var n = 0; MISSIONS.forEach(function (m) { if (!album.claimed[m.id] && mDone(m)) n++; }); return n + dailyReady(); }
   function msSay(t) { msMsg.textContent = ''; setTimeout(function () { msMsg.textContent = t; }, 40); }
+  function dmTimerText() {
+    var now = new Date(), nx = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1), t = Math.max(0, Math.floor((nx - now) / 1000));
+    var h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60);
+    return 'Novas missões em ' + h + 'h' + (m < 10 ? '0' : '') + m + 'min';
+  }
+
+  function missionLi(o) {
+    var li = document.createElement('li'); li.className = 'mission' + (o.claimed ? ' claimed' : o.done ? ' ready' : '');
+    var head = document.createElement('div'); head.className = 'mhead';
+    var t = document.createElement('span'); t.className = 'mt'; t.textContent = o.t;
+    if (o.lvl) { var lv = document.createElement('span'); lv.className = 'mlvl'; lv.textContent = o.lvl; t.appendChild(lv); }
+    var rw = document.createElement('span'); rw.className = 'mreward'; setAmt(rw, '+', o.r);
+    head.appendChild(t); head.appendChild(rw); li.appendChild(head);
+    var d = document.createElement('p'); d.className = 'md'; d.textContent = o.d; li.appendChild(d);
+    var bar = document.createElement('div'); bar.className = 'mbar'; bar.setAttribute('aria-hidden', 'true');
+    var fill2 = document.createElement('i'); fill2.style.width = (o.v / o.max * 100).toFixed(1) + '%'; bar.appendChild(fill2); li.appendChild(bar);
+    var row = document.createElement('div'); row.className = 'mrow';
+    var pr = document.createElement('span'); pr.textContent = 'Progresso: ' + o.v + ' de ' + o.max; row.appendChild(pr);
+    if (o.claimed) { var st = document.createElement('span'); st.className = 'mstat'; st.textContent = '✓ Resgatada'; row.appendChild(st); }
+    else if (o.done) {
+      var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'btn primary'; bt.textContent = 'Resgatar'; bt.dataset[o.attr] = o.id;
+      bt.setAttribute('aria-label', 'Resgatar a recompensa de ' + o.t + ': ' + o.r + ' fragmentos');
+      row.appendChild(bt);
+    } else { var st2 = document.createElement('span'); st2.className = 'mstat'; st2.textContent = 'Em andamento'; row.appendChild(st2); }
+    li.appendChild(row);
+    return li;
+  }
 
   function renderMissions() {
+    var dm = ensureDay();
     msList.textContent = '';
     msPoints.textContent = String(album.points || 0);
+    /* missões do dia */
+    var ds = document.createElement('section'); ds.className = 'mgroup'; ds.setAttribute('aria-labelledby', 'mg-dia');
+    var dh = document.createElement('h3'); dh.id = 'mg-dia'; dh.textContent = 'Missões do dia'; ds.appendChild(dh);
+    dmTimerEl = document.createElement('p'); dmTimerEl.className = 'lnote'; dmTimerEl.style.textAlign = 'center'; dmTimerEl.style.margin = '0'; dmTimerEl.textContent = dmTimerText(); ds.appendChild(dmTimerEl);
+    var dul = document.createElement('ul'); dul.className = 'mlist'; dul.setAttribute('role', 'list');
+    var today = pickDaily(dm.day), nClaimed = 0;
+    today.forEach(function (m) {
+      var v = dmProg(m), cl = dm.claimed.indexOf(m.id) >= 0; if (cl) nClaimed++;
+      dul.appendChild(missionLi({ id: m.id, attr: 'dm', t: m.t, d: m.d, max: m.max, r: DM_REWARD[m.lvl], v: v, done: v >= m.max, claimed: cl, lvl: DM_LVL[m.lvl] }));
+    });
+    var bo = document.createElement('li'); bo.className = 'mission' + (dm.bonus ? ' claimed' : '');
+    var bh = document.createElement('div'); bh.className = 'mhead';
+    var bt2 = document.createElement('span'); bt2.className = 'mt'; bt2.textContent = 'Bônus do dia';
+    var br = document.createElement('span'); br.className = 'mreward'; br.textContent = '+1 booster';
+    bh.appendChild(bt2); bh.appendChild(br); bo.appendChild(bh);
+    var bd = document.createElement('p'); bd.className = 'md'; bd.textContent = dm.bonus ? 'Booster do dia guardado no inventário.' : 'Resgate as 3 missões do dia para ganhar 1 booster no inventário.'; bo.appendChild(bd);
+    var bw = document.createElement('div'); bw.className = 'mrow';
+    var bp = document.createElement('span'); bp.textContent = dm.bonus ? '✓ Recebido' : 'Resgatadas: ' + nClaimed + ' de 3'; bw.appendChild(bp);
+    bo.appendChild(bw); dul.appendChild(bo);
+    ds.appendChild(dul); msList.appendChild(ds);
+    /* missões fixas */
     var groups = [];
     MISSIONS.forEach(function (m) { if (groups.indexOf(m.g) < 0) groups.push(m.g); });
     groups.forEach(function (g, gi) {
@@ -2002,39 +2185,67 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
       var h = document.createElement('h3'); h.id = 'mg-' + gi; h.textContent = g; sec.appendChild(h);
       var ul = document.createElement('ul'); ul.className = 'mlist'; ul.setAttribute('role', 'list');
       MISSIONS.filter(function (m) { return m.g === g; }).forEach(function (m) {
-        var v = mProg(m), done = v >= m.max, cl = !!album.claimed[m.id];
-        var li = document.createElement('li'); li.className = 'mission' + (cl ? ' claimed' : done ? ' ready' : '');
-        var head = document.createElement('div'); head.className = 'mhead';
-        var t = document.createElement('span'); t.className = 'mt'; t.textContent = m.t;
-        var rw = document.createElement('span'); rw.className = 'mreward'; setAmt(rw, '+', m.r);
-        head.appendChild(t); head.appendChild(rw); li.appendChild(head);
-        var d = document.createElement('p'); d.className = 'md'; d.textContent = m.d; li.appendChild(d);
-        var bar = document.createElement('div'); bar.className = 'mbar'; bar.setAttribute('aria-hidden', 'true');
-        var fill2 = document.createElement('i'); fill2.style.width = (v / m.max * 100).toFixed(1) + '%'; bar.appendChild(fill2); li.appendChild(bar);
-        var row = document.createElement('div'); row.className = 'mrow';
-        var pr = document.createElement('span'); pr.textContent = 'Progresso: ' + v + ' de ' + m.max; row.appendChild(pr);
-        if (cl) { var st = document.createElement('span'); st.className = 'mstat'; st.textContent = '✓ Resgatada'; row.appendChild(st); }
-        else if (done) {
-          var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'btn primary'; bt.textContent = 'Resgatar'; bt.dataset.id = m.id;
-          bt.setAttribute('aria-label', 'Resgatar a recompensa de ' + m.t + ': ' + m.r + ' fragmentos');
-          row.appendChild(bt);
-        } else { var st2 = document.createElement('span'); st2.className = 'mstat'; st2.textContent = 'Em andamento'; row.appendChild(st2); }
-        li.appendChild(row); ul.appendChild(li);
+        ul.appendChild(missionLi({ id: m.id, attr: 'id', t: m.t, d: m.d, max: m.max, r: m.r, v: mProg(m), done: mDone(m), claimed: !!album.claimed[m.id] }));
       });
       sec.appendChild(ul); msList.appendChild(sec);
     });
+    updateMsAll();
   }
-  msList.addEventListener('click', function (e) {
-    var b = e.target.closest('button[data-id]'); if (!b) return;
-    var m = MISSIONS.filter(function (x) { return x.id === b.dataset.id; })[0];
-    if (!m || album.claimed[m.id] || mProg(m) < m.max) return;
-    var rc = b.getBoundingClientRect();
-    album.claimed[m.id] = true; album.points = (album.points || 0) + m.r;
-    saveAlbum(); refreshCounts(); renderMissions();
-    sellFx(rc.left + rc.width / 2, rc.top, '+' + m.r);
-    var nx = msList.querySelector('button[data-id]'); if (nx) nx.focus({ preventScroll: true }); else $('#ms-title').focus({ preventScroll: true });
-    msSay('Missão “' + m.t + '” resgatada: +' + m.r + ' fragmentos. Total: ' + album.points + '.');
+  var msAll = $('#ms-all');
+  function updateMsAll() {
+    var n = missionsReady();
+    msAll.disabled = n === 0;
+    msAll.textContent = n ? 'Resgatar todas (' + n + ')' : 'Resgatar todas';
+    msAll.setAttribute('aria-label', n ? 'Resgatar as ' + n + ' recompensas disponíveis' : 'Resgatar todas: nenhuma recompensa disponível agora');
+  }
+  function claimFixed(m) { album.claimed[m.id] = true; album.done[m.id] = true; album.points = (album.points || 0) + m.r; return m.r; }
+  /* resgata uma missão do dia; se foi a terceira, entrega o bônus e devolve o texto dele */
+  function claimDay(dm, today, x) {
+    var r = DM_REWARD[x.lvl], extra = '';
+    dm.claimed.push(x.id); album.points = (album.points || 0) + r;
+    if (today.every(function (y) { return dm.claimed.indexOf(y.id) >= 0; }) && !dm.bonus) {
+      dm.bonus = true;
+      if ((album.credits || 0) < MAX_CREDITS) { album.credits = (album.credits || 0) + 1; extra = ' Bônus do dia: +1 booster no inventário!'; }
+      else { album.points += BOOSTER_PRICE; extra = ' Bônus do dia: o inventário está cheio, então vieram +' + BOOSTER_PRICE + ' fragmentos.'; }
+    }
+    return { r: r, extra: extra };
+  }
+  msAll.addEventListener('click', function () {
+    var rc = msAll.getBoundingClientRect(), before = album.points || 0, n = 0, extra = '';
+    MISSIONS.forEach(function (m) { if (!album.claimed[m.id] && mDone(m)) { claimFixed(m); n++; } });
+    var dm = ensureDay(), today = pickDaily(dm.day);
+    today.forEach(function (x) { if (dm.claimed.indexOf(x.id) < 0 && dmProg(x) >= x.max) { extra += claimDay(dm, today, x).extra; n++; } });
+    if (!n) return;
+    var gained = album.points - before;
+    saveAlbum(); refreshCounts(); refreshWait(); renderMissions();
+    sellFx(rc.left + rc.width / 2, rc.top, '+' + gained);
+    if (msAll.disabled) $('#ms-title').focus({ preventScroll: true });
+    msSay((n === 1 ? '1 missão resgatada' : n + ' missões resgatadas') + ': +' + gained + ' fragmentos.' + extra + ' Total: ' + album.points + '.');
   });
+  msList.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-id], button[data-dm]'); if (!b) return;
+    var rc = b.getBoundingClientRect(), msg, reward;
+    if (b.dataset.id) {
+      var m = MISSIONS.filter(function (x) { return x.id === b.dataset.id; })[0];
+      if (!m || album.claimed[m.id] || !mDone(m)) return;
+      reward = claimFixed(m);
+      msg = 'Missão “' + m.t + '” resgatada: +' + m.r + ' fragmentos.';
+    } else {
+      var dm = ensureDay(), today = pickDaily(dm.day), dmis = today.filter(function (x) { return x.id === b.dataset.dm; })[0];
+      if (!dmis || dm.claimed.indexOf(dmis.id) >= 0 || dmProg(dmis) < dmis.max) return;
+      var cd = claimDay(dm, today, dmis); reward = cd.r;
+      msg = 'Missão do dia “' + dmis.t + '” resgatada: +' + reward + ' fragmentos.' + cd.extra;
+    }
+    saveAlbum(); refreshCounts(); refreshWait(); renderMissions();
+    sellFx(rc.left + rc.width / 2, rc.top, '+' + reward);
+    var nx = msList.querySelector('button[data-id], button[data-dm]'); if (nx) nx.focus({ preventScroll: true }); else $('#ms-title').focus({ preventScroll: true });
+    msSay(msg + ' Total: ' + album.points + '.');
+  });
+  /* a cada segundo: vira o dia (novas missões) e atualiza o relógio da tela de missões */
+  function tickMissions() {
+    if (album.dm && album.dm.day !== dayKey()) { ensureDay(); refreshCounts(); if (curScreen === 'missoes') renderMissions(); }
+    if (curScreen === 'missoes' && dmTimerEl) { var t = dmTimerText(); if (dmTimerEl.textContent !== t) dmTimerEl.textContent = t; }
+  }
 
   /* ---------- Favoritas ---------- */
   var MAX_FAVS = 3, btnFav = $('#btn-fav');
@@ -2051,7 +2262,7 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
     var code = CARDS[current].codigo, k = album.favs.indexOf(code), msg;
     if (k >= 0) { album.favs.splice(k, 1); msg = 'Removida das favoritas.'; }
     else if (album.favs.length >= MAX_FAVS) { msg = 'Você já tem ' + MAX_FAVS + ' favoritas. Desmarque uma antes.'; toast(msg); say(msg); return; }
-    else { album.favs.push(code); msg = 'Adicionada às favoritas (' + album.favs.length + ' de ' + MAX_FAVS + ').'; }
+    else { album.favs.push(code); album.stats.favMarks++; msg = 'Adicionada às favoritas (' + album.favs.length + ' de ' + MAX_FAVS + ').'; }
     saveAlbum(); syncFav(current); toast(msg); say(msg);
     var li = albumGrid.querySelector('li[data-slot="' + current + '"]');
     if (li) {
@@ -2084,6 +2295,7 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
     if ((album.points || 0) < cost) { invSay('Fragmentos insuficientes: faltam ' + (cost - album.points) + '.'); return; }
     if (cr + n > MAX_CREDITS) { invSay('O inventário guarda no máximo ' + MAX_CREDITS + ' boosters.'); return; }
     album.points -= cost; album.credits = cr + n;
+    album.stats.spent += cost; album.stats.boostersBought += n;
     saveAlbum(); refreshCounts(); refreshWait();
     sellFx(rc.left + rc.width / 2, rc.top, '−' + cost);
     if (!reduce()) invN.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.5)', offset: .35 }, { transform: 'scale(1)' }], { duration: 480, easing: 'ease-out' });
@@ -2093,9 +2305,12 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
   invBuy1.addEventListener('click', function () { buyBoosters(1, invBuy1); });
   invBuy5.addEventListener('click', function () { buyBoosters(5, invBuy5); });
   invOpen.addEventListener('click', function () { goTo('booster'); });
+  var invFree = $('#inv-free');
+  invFree.addEventListener('click', function () { claimFree(invSay); });
 
   loadAlbum();
   if (!album.seed) { album.seed = 1 + Math.floor(Math.random() * 4294967294); saveAlbum(); }
+  latchMissions(); ensureDay(); noticed = doneNow();
   refreshCounts();
 
   /* ---------- Telas: coleção, booster e álbum ---------- */
@@ -2124,6 +2339,7 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
     if (!SCREENS[name]) name = 'colecao';
     if (name === curScreen) return;
     curScreen = name;
+    if (name !== 'booster') packChain = 0;
     forceClose();
     Object.keys(SCREENS).forEach(function (k) { SCREENS[k].hidden = (k !== name); });
     secret.hidden = (name !== 'colecao'); skipLink.hidden = (name !== 'colecao');
@@ -2131,7 +2347,7 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
     resetBooster();
     disarm();
     if (name === 'album') renderAlbum();
-    if (name === 'loja') renderShop();
+    if (name === 'loja') { album.stats.shopVisits++; saveAlbum(); renderShop(); }
     if (name === 'missoes') renderMissions();
     if (name === 'booster') { if (album.pending) restorePending(); else if ((album.credits || 0) > 0) startPack(); }
     refreshCounts(); refreshWait();
@@ -2150,22 +2366,35 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
   var bState = 'idle';      /* idle | pack | opening | opened */
   var bRun = 0, bAnims = [], pullList = [], pullHolo = [], viewPull = null, chosen = false;
   function pullView() { return makeView(pulled, pullList, function (i) { return !!pullHolo[pullList.indexOf(i)]; }); }
-  var bsWait = $('#bs-wait'), alBooster = $('#al-booster'), lastLeft = 0, curPaid = false;
+  var bsFree = $('#bs-free'), bsWait = $('#bs-wait'), alBooster = $('#al-booster'), lastLeft = 0, curPaid = false;
 
   function fmtW(ms) { var t = Math.ceil(ms / 1000), m = Math.floor(t / 60), q = t % 60; return (m < 10 ? '0' : '') + m + ':' + (q < 10 ? '0' : '') + q; }
+  function freeLeft() { return Math.max(0, (album.next || 0) - Date.now()); }
   function refreshWait() {
-    var cr = album.credits || 0, left = Math.max(0, (album.next || 0) - Date.now()), txt = left > 0 ? 'Próximo booster em ' + fmtW(left) : '';
-    if (bsWait.textContent !== txt) bsWait.textContent = txt;
-    bsWait.hidden = left <= 0; bsOpen.disabled = left > 0;
+    var cr = album.credits || 0, left = freeLeft(), txt = left > 0 ? 'Próximo booster gratuito em ' + fmtW(left) : '';
+    var freeTxt = left > 0 ? 'Gratuito em ' + fmtW(left) : 'Booster gratuito';
+    function setT(el, t) { if (el.textContent !== t) el.textContent = t; }
+    setT(bsWait, txt); bsWait.hidden = left <= 0;
+    setT(bsFree, freeTxt); bsFree.disabled = left > 0 || cr >= MAX_CREDITS;
+    setT(bsOpen, cr > 0 ? 'Abrir booster guardado (' + cr + ')' : 'Sem boosters guardados'); bsOpen.disabled = cr <= 0;
+    if (typeof invFree !== 'undefined' && invFree) { setT(invFree, freeTxt); invFree.disabled = left > 0 || cr >= MAX_CREDITS; }
     if (bState === 'opened') {
-      bsAgain.disabled = !chosen || (left > 0 && cr <= 0);
-      var t2 = cr > 0 ? 'Abrir booster comprado' : left > 0 ? txt : 'Abrir um booster?'; if (bsAgain.textContent !== t2) bsAgain.textContent = t2;
+      bsAgain.disabled = !chosen || (cr <= 0 && left > 0);
+      setT(bsAgain, cr > 0 ? 'Abrir booster guardado (' + cr + ')' : freeTxt);
     }
-    var pend = !!album.pending, t3 = pend ? 'Escolher carta do booster aberto' : cr > 0 ? 'Abrir booster comprado' : (left > 0 ? txt : 'Abrir um booster?');
+    var pend = !!album.pending;
     alBooster.disabled = left > 0 && !pend && cr <= 0;
-    if (alBooster.textContent !== t3) alBooster.textContent = t3;
-    if (lastLeft > 0 && left === 0 && curScreen !== 'colecao') sayB('Seu próximo booster já está disponível.');
+    setT(alBooster, pend ? 'Escolher carta do booster aberto' : cr > 0 ? 'Abrir booster guardado' : freeTxt);
+    if (lastLeft > 0 && left === 0 && curScreen !== 'colecao') sayB('Seu booster gratuito já está disponível.');
     lastLeft = left;
+  }
+  /* o booster gratuito (a cada 30 min) vai para o inventário; quem abre é o botão de abrir guardado */
+  function claimFree(say) {
+    if (freeLeft() > 0) return;
+    if ((album.credits || 0) >= MAX_CREDITS) { say('O inventário já guarda o máximo de ' + MAX_CREDITS + ' boosters. Abra alguns antes.'); return; }
+    album.credits = (album.credits || 0) + 1; album.next = Date.now() + WAIT; album.stats.freeClaims++;
+    saveAlbum(); refreshCounts(); refreshWait();
+    say('Booster gratuito guardado no inventário. Você tem ' + album.credits + '. O próximo chega em ' + (WAIT / 60000) + ' minutos.');
   }
 
   /* depois de aberto: marca cada carta como nova/repetida (com a quantidade que já tem) e oferece "Escolher" */
@@ -2273,15 +2502,14 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
     pkTop.style.opacity = ''; pack.style.opacity = '';
     pack.disabled = false;
     bActions.hidden = true; packHint.hidden = true;
-    chosen = false; bsAgain.disabled = false; bsAgain.textContent = 'Abrir um booster?';
+    chosen = false; bsAgain.disabled = false; bsAgain.textContent = 'Abrir booster guardado';
     bIntro.hidden = false; btop.hidden = false; bsum.hidden = true; bsum.textContent = '';
   }
 
   /* 1) "Abrir booster?": sorteia as 5 cartas e o pacote aparece flutuando */
   async function startPack() {
-    var paid = (album.credits || 0) > 0;
-    if (bState !== 'idle' || (!paid && Date.now() < (album.next || 0))) return;
-    curPaid = paid;
+    if (bState !== 'idle' || (album.credits || 0) <= 0) return;
+    curPaid = true;
     var my = ++bRun;
     bState = 'pack';
     pullList = draw5(); pullHolo = pullList.map(function () { return Math.random() < 0.05; }); buildPulled(pullList); viewPull = pullView();
@@ -2307,7 +2535,8 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
     if (bState !== 'pack') return;
     var my = bRun, rm = reduce();
     bState = 'opening';
-    if (curPaid) album.credits = Math.max(0, (album.credits || 0) - 1); else album.next = Date.now() + WAIT;
+    album.credits = Math.max(0, (album.credits || 0) - 1);
+    if (pullHolo.some(Boolean)) album.stats.holoSeen++;
     album.pending = pullList.map(function (i) { return CARDS[i].codigo; }); album.pendingHolo = pullHolo.slice();
     saveAlbum(); refreshWait();
     pack.disabled = true; packHint.hidden = true;
@@ -2409,7 +2638,11 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
 
   bsOpen.addEventListener('click', startPack);
   pack.addEventListener('click', openPack);
-  bsAgain.addEventListener('click', again);
+  bsAgain.addEventListener('click', function () {
+    if ((album.credits || 0) > 0) again();
+    else if (bState === 'opened' && chosen) claimFree(sayB);
+  });
+  bsFree.addEventListener('click', function () { claimFree(sayB); });
   bsColl.addEventListener('click', function () { goTo('colecao'); });
   bsBack.addEventListener('click', function () { goTo('colecao'); });
   secret.addEventListener('click', function () { goTo('album'); });
@@ -2427,14 +2660,17 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
   $('#bs-shop').addEventListener('click', function () { goTo('loja'); });
   $('#al-back').addEventListener('click', function () { goTo('colecao'); });
   $('#al-coll').addEventListener('click', function () { goTo('colecao'); });
-  $('#al-booster').addEventListener('click', function () { goTo('booster'); });
+  alBooster.addEventListener('click', function () {
+    if (album.pending || (album.credits || 0) > 0) goTo('booster');
+    else if (freeLeft() === 0) claimFree(invSay);
+  });
   pulled.addEventListener('click', function (e) {
     var pk = e.target.closest('.pick');
     if (pk) { choose(Number(pk.dataset.i)); return; }
     var b = e.target.closest('.card');
     if (b && viewPull) openCard(Number(b.dataset.i), viewPull);
   });
-  setInterval(function () { refreshWait(); refreshShop(); refreshFlash(); }, 1000);
+  setInterval(function () { refreshWait(); refreshShop(); refreshFlash(); tickMissions(); }, 1000);
   if (nameFromHash() !== 'colecao') showScreen(nameFromHash(), false);
   refreshWait(); refreshCounts();
 
