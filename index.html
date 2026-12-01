@@ -9,7 +9,7 @@
 body { margin: 0; font: 14px system-ui, sans-serif; }
 img { max-width: 100%; }
 </style>
-<!-- build-2026-11-30h: modo leve completo (céu, cartas e sombras mais leves) -->
+<!-- build-2026-12-01a: gold rosé com mais rosa e dourado no lugar do branco; antes build-2026-11-30h: modo leve completo (céu, cartas e sombras mais leves) -->
 <title>Cartas de Meteoritos e Impactitos</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -579,19 +579,19 @@ html[data-holo="lite"] .thumb {
 }
 html[data-holo="lite"].stage-open .deck .thumb { animation-play-state: paused; }
 
-.tag.goldtag { right: auto; left: -8px; top: 22px; color: #3a1620; background: linear-gradient(100deg, #f6c9bd, #ffe9d6, #e5a198, #c97b84); }
+.tag.goldtag { right: auto; left: -8px; top: 22px; color: #3a1620; background: linear-gradient(100deg, #f39bb0, #ffd98c, #e8788f, #d9a441); }
 /* ---------- Gold rosé: o mesmo efeito do holo, em tons de ouro rosado (mais raro que o arco-íris) ---------- */
 .flip.gold .holo:not(.h2), .thumb.gold .holo:not(.h2) {
   background:
-    radial-gradient(circle at var(--mx, 30%) var(--my, 22%), rgba(255, 244, 232, .6) 0, rgba(255, 244, 232, 0) 24%),
-    linear-gradient(115deg, #d98c93 0%, #f9d3c8 12%, #fff6ea 22%, #eeb0a6 34%, #dc8f98 46%, #fbdccd 58%, #d98c93 70%, #f9d3c8 82%, #fff6ea 92%, #eeb0a6 100%);
-  background-size: 100% 100%, 170% 170%; background-position: 0 0, 0% 30%; opacity: .4;
+    radial-gradient(circle at var(--mx, 30%) var(--my, 22%), rgba(255, 214, 120, .6) 0, rgba(255, 214, 120, 0) 24%),
+    linear-gradient(115deg, #e0718a 0%, #f39bb0 12%, #f6c96f 22%, #e8788f 34%, #cf5675 46%, #f7a8ba 58%, #e0718a 70%, #f39bb0 82%, #f6c96f 92%, #e8788f 100%);
+  background-size: 100% 100%, 170% 170%; background-position: 0 0, 0% 30%; opacity: .46;
 }
 .album-grid .thumb.gold .holo:not(.h2), .shop-grid .thumb.gold .holo:not(.h2) {
-  background: linear-gradient(115deg, #b76e79, #f6c9bd, #fff0e0, #e5a198, #c97b84, #f9d5c4, #b76e79, #f6c9bd, #fff0e0, #e5a198, #c97b84, #f9d5c4, #b76e79, #f6c9bd, #fff0e0, #e5a198, #c97b84, #f9d5c4, #b76e79);
-  background-size: auto; background-position: 0 0; opacity: .42;
+  background: linear-gradient(115deg, #cf5675, #f39bb0, #f6c96f, #e8788f, #e0718a, #f7a8ba, #cf5675, #f39bb0, #f6c96f, #e8788f, #e0718a, #f7a8ba, #cf5675, #f39bb0, #f6c96f, #e8788f, #e0718a, #f7a8ba, #cf5675);
+  background-size: auto; background-position: 0 0; opacity: .46;
 }
-.flip.gold .holo.h2 b, .thumb.gold .holo.h2 b, .album-grid .thumb.gold .holo.h2 b, .shop-grid .thumb.gold .holo.h2 b { background: #ffe6d4; }
+.flip.gold .holo.h2 b, .thumb.gold .holo.h2 b, .album-grid .thumb.gold .holo.h2 b, .shop-grid .thumb.gold .holo.h2 b { background: #ffd98c; }
 .tag.holotag { right: auto; left: -8px; top: 22px; color: #1a1300; background: linear-gradient(100deg, #ff7ab8, #ffd36a, #7dffb2, #6fdcff, #b69cff); }
 .dbg {
   position: fixed; z-index: 6; left: max(8px, env(safe-area-inset-left, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 6px);
