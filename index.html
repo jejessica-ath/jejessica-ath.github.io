@@ -9,7 +9,7 @@
 body { margin: 0; font: 14px system-ui, sans-serif; }
 img { max-width: 100%; }
 </style>
-<!-- build-2026-12-01a: gold rosé com mais rosa e dourado no lugar do branco; antes build-2026-11-30h: modo leve completo (céu, cartas e sombras mais leves) -->
+<!-- build-2026-12-01c: #campo com todas as cartas, só por link direto; antes build-2026-12-01b: página #campo (tabuleiro com cartas arrastáveis); antes build-2026-12-01a: gold rosé com mais rosa e dourado no lugar do branco; antes build-2026-11-30h: modo leve completo (céu, cartas e sombras mais leves) -->
 <title>Cartas de Meteoritos e Impactitos</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -552,18 +552,18 @@ h1:focus { outline: none; }
 .thumb.is-holo.holo-on .holo, .flip.holo-on .holo { display: block; }
 /* miniaturas da lista (álbum e loja): o arco-íris é uma faixa larga que só se desloca (transform, feito na placa de vídeo, sem redesenhar a carta)
    e usa cor translúcida comum, sem modo de mistura. As estrelinhas só mudam opacidade e tamanho. */
-.album-grid .thumb.is-holo, .shop-grid .thumb.is-holo { overflow: hidden; }
-.album-grid .holo, .shop-grid .holo {
+.album-grid .thumb.is-holo, .shop-grid .thumb.is-holo, .cpv .thumb.is-holo { overflow: hidden; }
+.album-grid .holo, .shop-grid .holo, .cpv .holo {
   inset: -50% -100%; mix-blend-mode: normal; opacity: .36; border-radius: 0;
   background: linear-gradient(115deg, #ff2d95, #ff9d2d, #f6ff3a, #2dff8a, #2dd7ff, #7a5cff, #ff2d95, #ff9d2d, #f6ff3a, #2dff8a, #2dd7ff, #7a5cff, #ff2d95, #ff9d2d, #f6ff3a, #2dff8a, #2dd7ff, #7a5cff, #ff2d95);
   animation: holoslide 6s ease-in-out infinite alternate;
 }
-.album-grid .holo.h2, .shop-grid .holo.h2 { inset: 0; mix-blend-mode: normal; opacity: 1; background: none; animation: none; border-radius: inherit; }
-.album-grid .holo.h2 b, .shop-grid .holo.h2 b { background: #fff; }
+.album-grid .holo.h2, .shop-grid .holo.h2, .cpv .holo.h2 { inset: 0; mix-blend-mode: normal; opacity: 1; background: none; animation: none; border-radius: inherit; }
+.album-grid .holo.h2 b, .shop-grid .holo.h2 b, .cpv .holo.h2 b { background: #fff; }
 @keyframes holoslide { from { transform: translate3d(-22%, 0, 0); } to { transform: translate3d(22%, 0, 0); } }
 /* modo leve: brilho parado; só se mexe sob o mouse ou com o foco do teclado */
-html[data-holo="lite"] .album-grid .holo, html[data-holo="lite"] .shop-grid .holo { animation: none; }
-html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid .holo.h2 b { animation: none; opacity: .8; scale: 1; }
+html[data-holo="lite"] .album-grid .holo, html[data-holo="lite"] .shop-grid .holo, html[data-holo="lite"] .cpv .holo { animation: none; }
+html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid .holo.h2 b, html[data-holo="lite"] .cpv .holo.h2 b { animation: none; opacity: .8; scale: 1; }
 @media (hover: hover) {
   html[data-holo="lite"] .album-grid .card:hover .holo, html[data-holo="lite"] .album-grid .card:focus-visible .holo { animation: holoslide 6s ease-in-out infinite alternate; }
   html[data-holo="lite"] .album-grid .card:hover .holo.h2 { animation: none; }
@@ -578,6 +578,73 @@ html[data-holo="lite"] .thumb {
   transition: rotate .4s cubic-bezier(.2, .85, .25, 1), scale .4s cubic-bezier(.2, .85, .25, 1);
 }
 html[data-holo="lite"].stage-open .deck .thumb { animation-play-state: paused; }
+
+
+/* ---------- Campo ---------- */
+.cpmain { max-width: 1240px; gap: 12px; }
+.cplead { margin: 0; max-width: 62ch; text-align: center; color: var(--ink-dim); font-size: .95rem; }
+.cbord {
+  --fw: clamp(70px, 10.5vw, 128px);
+  position: relative; width: 100%; height: clamp(440px, calc(100svh - 250px), 880px);
+  border-radius: 18px; border: 1px solid rgba(246, 198, 26, .3); overflow: hidden;
+  background:
+    linear-gradient(rgba(246, 198, 26, .05) 1px, transparent 1px) 0 0 / 48px 48px,
+    linear-gradient(90deg, rgba(246, 198, 26, .05) 1px, transparent 1px) 0 0 / 48px 48px,
+    radial-gradient(ellipse at 50% 50%, rgba(62, 52, 128, .5), rgba(10, 12, 30, .78));
+  box-shadow: inset 0 0 60px rgba(0, 0, 0, .45);
+  user-select: none; -webkit-user-select: none; outline: none;
+}
+.cbord::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(246, 198, 26, .22); pointer-events: none; }
+.cbord::after { content: ""; position: absolute; left: 50%; top: 50%; width: 96px; height: 96px; margin: -48px 0 0 -48px; border-radius: 50%; border: 1px solid rgba(246, 198, 26, .22); pointer-events: none; }
+.fcard { position: absolute; width: var(--fw); translate: -50% -50%; cursor: grab; touch-action: none; animation: none; outline: none; -webkit-tap-highlight-color: transparent; }
+.fcard.sel { box-shadow: 0 0 0 2px var(--gold), 0 0 24px rgba(246, 198, 26, .55), 0 16px 36px rgba(0, 0, 0, .6); }
+.fcard.drag { cursor: grabbing; scale: 1.07; box-shadow: 0 26px 46px rgba(0, 0, 0, .7), 0 0 30px rgba(169, 138, 255, .45); }
+.fcard:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
+.cptools { position: absolute; z-index: 9999; display: flex; gap: 8px; }
+.cpb { width: 42px; height: 42px; display: grid; place-items: center; padding: 0; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .3); background: rgba(20, 24, 54, .97); color: var(--ink); cursor: pointer; box-shadow: 0 4px 14px rgba(0, 0, 0, .55); }
+.cpb:hover { background: rgba(60, 66, 120, .98); }
+.cpb.del { color: #ffb3b3; }
+.cpb:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.cpb svg { width: 22px; height: 22px; }
+.cpempty { margin: 0; color: var(--ink-dim); font-size: .9rem; padding: 6px 4px; }
+.cptab {
+  position: fixed; z-index: 29; right: 0; top: 50%; transform: translateY(-50%);
+  padding: 14px 8px 14px 6px; padding-right: max(8px, env(safe-area-inset-right, 0px));
+  border: 1px solid rgba(246, 198, 26, .5); border-right: 0; border-radius: 12px 0 0 12px;
+  background: rgba(20, 24, 54, .96); color: var(--gold); cursor: pointer;
+  font: 600 .85rem var(--font-display); letter-spacing: .14em; text-transform: uppercase;
+  writing-mode: vertical-rl; box-shadow: -4px 4px 18px rgba(0, 0, 0, .5);
+}
+.cptab:hover { background: rgba(40, 46, 96, .98); }
+.cptab:focus-visible, .cpclose:focus-visible, .cpadd:focus-visible, .cpvers button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.cpdrawer {
+  position: fixed; z-index: 30; right: 0; top: env(safe-area-inset-top, 0px); bottom: 0; width: min(318px, 90vw);
+  display: flex; flex-direction: column; gap: 8px; padding: 12px 12px 12px 14px; padding-right: max(12px, env(safe-area-inset-right, 0px));
+  padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  background: rgba(14, 18, 44, .98); border-left: 1px solid rgba(246, 198, 26, .4); border-radius: 16px 0 0 16px;
+  box-shadow: -10px 0 40px rgba(0, 0, 0, .6);
+  transform: translateX(105%); visibility: hidden; transition: transform .28s cubic-bezier(.2, .85, .25, 1), visibility 0s .28s, opacity .2s;
+}
+.cpdrawer.open { transform: none; visibility: visible; transition: transform .28s cubic-bezier(.2, .85, .25, 1), visibility 0s, opacity .2s; }
+.cpdrawer.dragging { opacity: .22; }
+.cphead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cphead h3 { margin: 0; font: 500 1.05rem var(--font-display); letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+.cpclose { width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .25); background: none; color: var(--ink); font-size: 1.3rem; cursor: pointer; }
+.cphint { margin: 0; font-size: .8rem; color: var(--ink-dim); }
+.cplist { list-style: none; margin: 0; padding: 0 2px 0 0; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; overscroll-behavior: contain; flex: 1; min-height: 0; }
+.cpitem { display: flex; align-items: center; gap: 12px; padding: 8px; border-radius: 12px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .1); touch-action: pan-y; cursor: grab; }
+.cpitem .thumb { width: 60px; animation: none; rotate: 0deg; flex: none; box-shadow: 0 6px 14px rgba(0, 0, 0, .5); pointer-events: none; }
+.cpinfo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.cpname { font-size: .85rem; line-height: 1.25; }
+.cpname b { display: inline-block; margin-right: 6px; color: var(--gold); font-family: var(--font-display); letter-spacing: .06em; }
+.cpvers { display: flex; flex-wrap: wrap; gap: 4px; }
+.cpvers button { min-height: 32px; padding: 0 9px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .25); background: none; color: var(--ink-dim); font: 500 .75rem var(--font-body); cursor: pointer; }
+.cpvers button[aria-pressed="true"] { background: var(--gold); color: #1a1300; border-color: transparent; font-weight: 600; }
+.cpadd { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(246, 198, 26, .55); background: none; color: var(--gold); font-size: 1.4rem; line-height: 1; cursor: pointer; }
+.cpadd:hover { background: rgba(246, 198, 26, .16); }
+.cpghost { position: fixed; z-index: 60; left: 0; top: 0; pointer-events: none; translate: -50% -50%; filter: drop-shadow(0 18px 24px rgba(0, 0, 0, .6)); }
+.cpghost .thumb { width: 100%; animation: none; rotate: 0deg; scale: 1.08; }
+@media (prefers-reduced-motion: reduce) { .cpdrawer, .cpdrawer.open { transition: none; } }
 
 .tag.goldtag { right: auto; left: -8px; top: 22px; color: #3a1620; background: linear-gradient(100deg, #f39bb0, #ffd98c, #e8788f, #d9a441); }
 /* ---------- Gold rosé: o mesmo efeito do holo, em tons de ouro rosado (mais raro que o arco-íris) ---------- */
@@ -910,6 +977,37 @@ html[data-holo="lite"].stage-open .deck .thumb { animation-play-state: paused; }
     </div>
   </section>
 
+  <section id="screen-campo" class="bscreen ascreen" aria-labelledby="cp-title" hidden>
+    <div class="btop">
+      <button id="cp-back" class="bback" type="button">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        <span>Coleção</span>
+      </button>
+      <button id="cp-album" class="bback" type="button"><span>Meu álbum</span></button>
+    </div>
+    <div class="amain cpmain">
+      <h2 id="cp-title" class="atitle" tabindex="-1">Campo</h2>
+      <p class="cplead">Modo de teste: todas as cartas e versões estão disponíveis. Abra a aba “Cartas” à direita e arraste uma carta para o campo. Toque numa carta do campo para girar, ver de perto ou remover. Arraste-a para mudar de lugar.</p>
+      <div id="cp-board" class="cbord cpv" role="group" aria-label="Campo de jogo" tabindex="-1">
+        <div id="cp-tools" class="cptools" hidden>
+          <button id="cp-rot" class="cpb" type="button" aria-label="Girar a carta 90 graus" title="Girar 90°"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></button>
+          <button id="cp-eye" class="cpb" type="button" aria-label="Ver a carta de perto" title="Ver carta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          <button id="cp-del" class="cpb del" type="button" aria-label="Remover a carta do campo" title="Remover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg></button>
+        </div>
+      </div>
+      <p class="anote" id="cp-note" role="status"></p>
+      <p><button id="cp-clear" class="btn danger" type="button">Limpar campo</button></p>
+    </div>
+    <button id="cp-tab" class="cptab" type="button" aria-expanded="false" aria-controls="cp-drawer">Cartas</button>
+    <aside id="cp-drawer" class="cpdrawer cpv" aria-label="Cartas para colocar no campo">
+      <div class="cphead"><h3>Cartas</h3><button id="cp-close" class="cpclose" type="button" aria-label="Fechar a lista de cartas">×</button></div>
+      <p class="cphint">Arraste para o campo, ou toque em + para adicionar.</p>
+      <p id="cp-empty" class="cpempty" hidden>Você ainda não tem cartas. Abra um booster para começar a colecionar.</p>
+      <ul id="cp-list" class="cplist" role="list"></ul>
+    </aside>
+  </section>
+
+
   <button id="secret" class="secret" type="button" aria-label="Abrir o álbum"><svg class="tagico" viewBox="0 0 44 30" aria-hidden="true" focusable="false"><path d="M2.5 15 13 3.4Q14 2 15.6 2H39Q42 2 42 5V25Q42 28 39 28H15.6Q14 28 13 26.6Z" fill="currentColor"/><circle cx="12.4" cy="15" r="2.7" fill="#05070f"/><use href="#fragIco" x="19" y="7" width="16" height="16" color="#ffd84a"/></svg></button>
 </div>
 <p id="live-b" class="sr" aria-live="polite" aria-atomic="true"></p>
@@ -1228,7 +1326,7 @@ html[data-holo="lite"].stage-open .deck .thumb { animation-play-state: paused; }
     hlHolo.hidden = !av.holo; hlGold.hidden = !av.gold;
     Array.prototype.forEach.call(stage.querySelectorAll('.holo.h2'), scatterStars);
     var code = CARDS[i].codigo;
-    setVer(view === viewAlbum ? verOf(code) : (av.gold ? 'gold' : 'holo'));
+    setVer(view === viewAlbum ? verOf(code) : view.ver ? view.ver(i) : (av.gold ? 'gold' : 'holo'));
     title.textContent += ', ' + kindsText(av);
   }
   Array.prototype.forEach.call(holoRadios, function (rd) {
@@ -2439,11 +2537,265 @@ html[data-holo="lite"].stage-open .deck .thumb { animation-play-state: paused; }
   latchMissions(); ensureDay(); noticed = doneNow();
   refreshCounts();
 
+
+  /* ---------- Campo: tabuleiro livre para arrastar cartas ---------- */
+  var screenCp = $('#screen-campo'), cpBoard = $('#cp-board'), cpTools = $('#cp-tools'), cpDrawer = $('#cp-drawer'), cpTab = $('#cp-tab');
+  var cpList = $('#cp-list'), cpEmpty = $('#cp-empty'), cpClear = $('#cp-clear'), cpNote = $('#cp-note');
+  var CP_KEY = 'cartas-meteoritos-campo-v1', cpItems = [], cpSel = null, cpSeq = 0, cpVer = {}, cpDrag = null, cpArm = 0, cpPlaced = 0;
+  var cpClamp = function (v) { v = Number(v); return isFinite(v) ? Math.max(0, Math.min(1, v)) : .5; };
+  var cpFw = function () { return Math.max(70, Math.min(128, window.innerWidth * 0.105)); };
+  function cpIdx(code) { for (var k = 0; k < CARDS.length; k++) if (CARDS[k].codigo === code) return k; return -1; }
+  function cpSave() {
+    try { localStorage.setItem(CP_KEY, JSON.stringify({ items: cpItems.map(function (o) { return { c: CARDS[o.i].codigo, v: o.v, x: +o.x.toFixed(4), y: +o.y.toFixed(4), r: ((o.r % 360) + 360) % 360 }; }) })); } catch (_) {}
+  }
+  (function cpLoad() {
+    try {
+      var r = JSON.parse(localStorage.getItem(CP_KEY) || 'null');
+      if (r && Array.isArray(r.items)) r.items.slice(0, 60).forEach(function (o) {
+        var i = cpIdx(o && o.c); if (i < 0) return;
+        cpItems.push({ id: ++cpSeq, i: i, v: (o.v === 'holo' || o.v === 'gold') ? o.v : 'normal', x: cpClamp(o.x), y: cpClamp(o.y), r: Number(o.r) || 0 });
+      });
+    } catch (_) {}
+  })();
+  function cpVerOf(it) { return it.v; }
+  var cpVerName = function (v) { return v === 'gold' ? 'gold rosé' : v === 'holo' ? 'holo' : 'normal'; };
+  function cpThumb(i, ver) {
+    var c = CARDS[i], th = document.createElement('span'); th.className = 'thumb';
+    var im = new Image(); im.src = miniUrl(c); im.alt = ''; im.decoding = 'async'; im.width = 420; im.height = 588; im.draggable = false;
+    th.appendChild(im);
+    if (ver !== 'normal') addHolo(th, true, ver === 'gold');
+    return th;
+  }
+  function cpGet(id) { for (var k = 0; k < cpItems.length; k++) if (cpItems[k].id === id) return cpItems[k]; return null; }
+  function cpEl(id) { return cpBoard.querySelector('.fcard[data-id="' + id + '"]'); }
+  function cpSay(msg) { cpNote.textContent = msg; say(msg); }
+  function cpLabel(it) { var c = CARDS[it.i]; return c.nome + ', carta ' + c.codigo + ', versão ' + cpVerName(cpVerOf(it)) + ', no campo'; }
+  function cpMount(it) {
+    var el = cpThumb(it.i, cpVerOf(it));
+    el.classList.add('fcard'); el.dataset.id = String(it.id);
+    el.tabIndex = 0; el.setAttribute('role', 'button');
+    el.setAttribute('aria-label', cpLabel(it) + '. Enter seleciona, setas movem, R gira, Delete remove.');
+    el.style.left = (it.x * 100) + '%'; el.style.top = (it.y * 100) + '%'; el.style.rotate = it.r + 'deg';
+    cpBoard.insertBefore(el, cpTools);
+    return el;
+  }
+  function cpZ() { cpItems.forEach(function (o, k) { var e = cpEl(o.id); if (e) e.style.zIndex = String(k + 1); }); }
+  function cpFront(it) { var k = cpItems.indexOf(it); if (k < 0 || k === cpItems.length - 1) return; cpItems.splice(k, 1); cpItems.push(it); cpZ(); }
+  function cpRender() {
+    [].slice.call(cpBoard.querySelectorAll('.fcard')).forEach(function (e) { e.remove(); });
+    cpItems.forEach(cpMount); cpZ(); cpSelect(null);
+  }
+  function cpPlaceTools() {
+    var it = cpSel != null ? cpGet(cpSel) : null, el = it && cpEl(it.id);
+    if (!it || !el) { cpTools.hidden = true; return; }
+    var W = cpBoard.clientWidth, H = cpBoard.clientHeight, w = el.offsetWidth, h = w * 1.4;
+    var half = (Math.round(it.r / 90) % 2) ? w / 2 : h / 2, tw = 142, th = 42;
+    var cx = it.x * W, cy = it.y * H, top = cy + half + 10;
+    if (top + th > H - 4) top = cy - half - 10 - th;
+    top = Math.max(4, Math.min(H - th - 4, top));
+    cpTools.style.left = Math.max(4, Math.min(W - tw - 4, cx - tw / 2)) + 'px'; cpTools.style.top = top + 'px';
+    cpTools.hidden = false;
+  }
+  function cpSelect(id) {
+    var old = cpBoard.querySelector('.fcard.sel'); if (old) old.classList.remove('sel');
+    cpSel = id;
+    var el = id != null ? cpEl(id) : null;
+    if (el) el.classList.add('sel');
+    cpPlaceTools();
+  }
+  function cpAdd(i, ver, x, y) {
+    if (cpItems.length >= 60) { cpSay('O campo está cheio (60 cartas). Remova alguma para colocar outra.'); return null; }
+    var m = cpFw() * 0.7, W = cpBoard.clientWidth || 1, H = cpBoard.clientHeight || 1;
+    var it = { id: ++cpSeq, i: i, v: ver, x: Math.max(m / W, Math.min(1 - m / W, x)), y: Math.max(m / H, Math.min(1 - m / H, y)), r: 0 };
+    cpItems.push(it); cpMount(it); cpZ(); cpSave();
+    cpSay(CARDS[i].nome + ' colocada no campo, versão ' + cpVerName(ver) + '.');
+    return it;
+  }
+  function cpRemove(id) {
+    var it = cpGet(id); if (!it) return;
+    cpItems.splice(cpItems.indexOf(it), 1);
+    var el = cpEl(id); if (el) el.remove();
+    cpSelect(null); cpSave();
+    cpSay(CARDS[it.i].nome + ' removida do campo.');
+    cpBoard.focus({ preventScroll: true });
+  }
+  function cpRotate(id) {
+    var it = cpGet(id), el = it && cpEl(id); if (!it) return;
+    it.r += 90; el.style.rotate = it.r + 'deg';
+    el.setAttribute('aria-label', cpLabel(it) + ', girada ' + (((it.r % 360) + 360) % 360) + ' graus. Enter seleciona, setas movem, R gira, Delete remove.');
+    cpPlaceTools(); cpSave();
+    cpSay('Carta girada para ' + (((it.r % 360) + 360) % 360) + ' graus.');
+  }
+  function cpOpen(id) {
+    var it = cpGet(id), el = it && cpEl(id); if (!it) return;
+    var ver = cpVerOf(it);
+    openCard(it.i, {
+      list: [it.i],
+      holo: function () { return { holo: true, gold: true }; },
+      ver: function () { return ver; },
+      thumb: function () { return el; },
+      btn: function () { return el; }
+    });
+  }
+  function cpMove(it, el, x, y) {
+    var W = cpBoard.clientWidth || 1, H = cpBoard.clientHeight || 1, m = cpFw() * 0.7;
+    it.x = Math.max(m / W, Math.min(1 - m / W, x)); it.y = Math.max(m / H, Math.min(1 - m / H, y));
+    el.style.left = (it.x * 100) + '%'; el.style.top = (it.y * 100) + '%';
+  }
+
+  cpBoard.addEventListener('pointerdown', function (e) {
+    var el = e.target.closest('.fcard');
+    if (!el) { if (!e.target.closest('#cp-tools')) cpSelect(null); return; }
+    if (e.button > 0) return;
+    var it = cpGet(Number(el.dataset.id)); if (!it) return;
+    cpFront(it);
+    var rc = cpBoard.getBoundingClientRect();
+    cpDrag = { it: it, el: el, pid: e.pointerId, sx: e.clientX, sy: e.clientY, ox: e.clientX - (rc.left + it.x * rc.width), oy: e.clientY - (rc.top + it.y * rc.height), moved: false, wasSel: cpSel === it.id };
+    try { el.setPointerCapture(e.pointerId); } catch (_) {}
+    cpTools.hidden = true;
+  });
+  cpBoard.addEventListener('pointermove', function (e) {
+    var d = cpDrag; if (!d || e.pointerId !== d.pid) return;
+    if (!d.moved) { if (Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 5) return; d.moved = true; d.el.classList.add('drag'); }
+    var rc = cpBoard.getBoundingClientRect();
+    cpMove(d.it, d.el, (e.clientX - d.ox - rc.left) / rc.width, (e.clientY - d.oy - rc.top) / rc.height);
+  });
+  function cpEnd(e) {
+    var d = cpDrag; if (!d || e.pointerId !== d.pid) return;
+    cpDrag = null; d.el.classList.remove('drag');
+    try { d.el.releasePointerCapture(e.pointerId); } catch (_) {}
+    if (d.moved) { cpSave(); cpSelect(d.wasSel ? d.it.id : null); }
+    else if (e.type === 'pointerup') cpSelect(d.it.id);
+    else cpSelect(null);
+  }
+  cpBoard.addEventListener('pointerup', cpEnd);
+  cpBoard.addEventListener('pointercancel', cpEnd);
+  cpBoard.addEventListener('keydown', function (e) {
+    var el = e.target.closest && e.target.closest('.fcard');
+    if (!el) { if (e.key === 'Escape') cpSelect(null); return; }
+    var it = cpGet(Number(el.dataset.id)); if (!it) return;
+    var k = e.key, step = e.shiftKey ? 0.05 : 0.015, W = cpBoard.clientWidth, H = cpBoard.clientHeight;
+    if (k === 'Enter' || k === ' ') { e.preventDefault(); cpSelect(it.id); }
+    else if (k === 'Escape') cpSelect(null);
+    else if (k === 'r' || k === 'R') { e.preventDefault(); cpRotate(it.id); }
+    else if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); cpRemove(it.id); }
+    else if (k === 'v' || k === 'V') { e.preventDefault(); cpOpen(it.id); }
+    else if (k.indexOf('Arrow') === 0) {
+      e.preventDefault(); cpFront(it);
+      cpMove(it, el, it.x + (k === 'ArrowRight' ? step : k === 'ArrowLeft' ? -step : 0), it.y + (k === 'ArrowDown' ? step : k === 'ArrowUp' ? -step : 0));
+      cpSave(); if (cpSel === it.id) cpPlaceTools();
+    }
+  });
+  $('#cp-rot').addEventListener('click', function () { if (cpSel != null) cpRotate(cpSel); });
+  $('#cp-eye').addEventListener('click', function () { if (cpSel != null) cpOpen(cpSel); });
+  $('#cp-del').addEventListener('click', function () { if (cpSel != null) cpRemove(cpSel); });
+  window.addEventListener('resize', function () { if (cpSel != null) cpPlaceTools(); });
+  cpClear.addEventListener('click', function () {
+    if (!cpItems.length) { cpSay('O campo já está vazio.'); return; }
+    if (!cpArm) {
+      cpArm = setTimeout(function () { cpArm = 0; cpClear.classList.remove('armed'); cpClear.textContent = 'Limpar campo'; }, 3500);
+      cpClear.classList.add('armed'); cpClear.textContent = 'Toque de novo para limpar';
+      return;
+    }
+    clearTimeout(cpArm); cpArm = 0; cpClear.classList.remove('armed'); cpClear.textContent = 'Limpar campo';
+    cpItems = []; cpRender(); cpSave(); cpSay('Campo limpo.');
+  });
+
+  /* gaveta de cartas */
+  function cpDrawerOpen(on, focus) {
+    cpDrawer.classList.toggle('open', on);
+    cpTab.hidden = on; cpTab.setAttribute('aria-expanded', on ? 'true' : 'false');
+    cpDrawer.inert = !on;
+    if (on) { cpRenderList(); if (focus) $('#cp-close').focus({ preventScroll: true }); }
+    else if (focus) cpTab.focus({ preventScroll: true });
+  }
+  cpTab.addEventListener('click', function () { cpDrawerOpen(true, true); });
+  $('#cp-close').addEventListener('click', function () { cpDrawerOpen(false, true); });
+  cpDrawer.addEventListener('keydown', function (e) { if (e.key === 'Escape') cpDrawerOpen(false, true); });
+  cpDrawer.inert = true;
+
+  function cpRenderList() {
+    var keep = cpList.scrollTop, n = 0;
+    cpList.textContent = '';
+    CARDS.forEach(function (c, i) {
+      n++;
+      var av = { holo: true, gold: true }, sel = cpVer[c.codigo] || 'normal';
+      cpVer[c.codigo] = sel;
+      var li = document.createElement('li'); li.className = 'cpitem'; li.dataset.i = String(i);
+      li.appendChild(cpThumb(i, sel));
+      var info = document.createElement('div'); info.className = 'cpinfo';
+      var nm = document.createElement('div'); nm.className = 'cpname';
+      var b = document.createElement('b'); b.textContent = c.codigo; nm.appendChild(b); nm.appendChild(document.createTextNode(c.curto || c.nome));
+      info.appendChild(nm);
+      var vs = document.createElement('div'); vs.className = 'cpvers'; vs.setAttribute('role', 'group'); vs.setAttribute('aria-label', 'Versão da carta ' + c.nome);
+      [['normal', 'Normal'], ['holo', 'Holo'], ['gold', 'Gold']].forEach(function (p) {
+        if (p[0] === 'holo' && !(av && av.holo)) return;
+        if (p[0] === 'gold' && !(av && av.gold)) return;
+        var vb = document.createElement('button'); vb.type = 'button'; vb.textContent = p[1]; vb.dataset.v = p[0];
+        vb.setAttribute('aria-pressed', sel === p[0] ? 'true' : 'false');
+        vb.addEventListener('click', function () {
+          cpVer[c.codigo] = p[0];
+          [].forEach.call(vs.children, function (x) { x.setAttribute('aria-pressed', x === vb ? 'true' : 'false'); });
+          li.replaceChild(cpThumb(i, p[0]), li.querySelector('.thumb'));
+        });
+        vs.appendChild(vb);
+      });
+      info.appendChild(vs); li.appendChild(info);
+      var add = document.createElement('button'); add.type = 'button'; add.className = 'cpadd'; add.textContent = '+';
+      add.setAttribute('aria-label', 'Adicionar ' + c.nome + ' ao campo');
+      add.addEventListener('click', function () {
+        var k = cpPlaced++ % 6;
+        cpAdd(i, cpVer[c.codigo] || 'normal', 0.5 + (k - 2.5) * 0.045, 0.5 + (k - 2.5) * 0.04);
+      });
+      li.appendChild(add);
+      li.addEventListener('pointerdown', function (e) { cpListDown(e, li, i); });
+      cpList.appendChild(li);
+    });
+    cpEmpty.hidden = n > 0;
+    cpList.scrollTop = keep;
+  }
+
+  /* arrastar da gaveta para o campo */
+  function cpListDown(e, li, i) {
+    if (e.button > 0 || e.target.closest('button')) return;
+    var code = CARDS[i].codigo, st = { pid: e.pointerId, sx: e.clientX, sy: e.clientY, ghost: null, mouse: e.pointerType === 'mouse' };
+    var mv = function (ev) {
+      if (ev.pointerId !== st.pid) return;
+      var dx = ev.clientX - st.sx, dy = ev.clientY - st.sy;
+      if (!st.ghost) {
+        var ok = st.mouse ? Math.hypot(dx, dy) > 5 : (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy));
+        if (!ok) return;
+        var g = document.createElement('div'); g.className = 'cpghost cpv'; g.style.width = cpFw() + 'px';
+        g.appendChild(cpThumb(i, cpVer[code] || 'normal')); document.body.appendChild(g);
+        st.ghost = g; cpDrawer.classList.add('dragging');
+        try { li.setPointerCapture(ev.pointerId); } catch (_) {}
+      }
+      st.ghost.style.left = ev.clientX + 'px'; st.ghost.style.top = ev.clientY + 'px';
+    };
+    var up = function (ev) {
+      if (ev.pointerId !== st.pid) return;
+      li.removeEventListener('pointermove', mv); li.removeEventListener('pointerup', up); li.removeEventListener('pointercancel', up);
+      if (st.ghost) {
+        st.ghost.remove(); cpDrawer.classList.remove('dragging');
+        try { li.releasePointerCapture(ev.pointerId); } catch (_) {}
+        var rc = cpBoard.getBoundingClientRect();
+        if (ev.type === 'pointerup' && ev.clientX >= rc.left && ev.clientX <= rc.right && ev.clientY >= rc.top && ev.clientY <= rc.bottom) {
+          var it = cpAdd(i, cpVer[code] || 'normal', (ev.clientX - rc.left) / rc.width, (ev.clientY - rc.top) / rc.height);
+          if (it && window.innerWidth < 700) cpDrawerOpen(false, false);
+          if (it) cpSelect(null);
+        } else if (ev.type === 'pointerup') cpSay('Solte a carta dentro do campo para colocá-la.');
+      }
+    };
+    li.addEventListener('pointermove', mv); li.addEventListener('pointerup', up); li.addEventListener('pointercancel', up);
+  }
+
+  function renderCampo() { cpRender(); if (cpDrawer.classList.contains('open')) cpRenderList(); }
+
   /* ---------- Telas: coleção, booster e álbum ---------- */
   var screenC = $('#screen-collection'), screenB = $('#screen-booster'), secret = $('#secret');
   var skipLink = document.querySelector('.skip');
-  var SCREENS = { colecao: screenC, booster: screenB, album: screenA, loja: screenL, missoes: screenM };
-  var HEADS = { colecao: '#page-title', booster: '#bs-title', album: '#al-title', loja: '#lj-title', missoes: '#ms-title' };
+  var SCREENS = { colecao: screenC, booster: screenB, album: screenA, loja: screenL, missoes: screenM, campo: screenCp };
+  var HEADS = { colecao: '#page-title', booster: '#bs-title', album: '#al-title', loja: '#lj-title', missoes: '#ms-title', campo: '#cp-title' };
   var curScreen = 'colecao';
 
   function forceClose() {
@@ -2476,6 +2828,7 @@ html[data-holo="lite"].stage-open .deck .thumb { animation-play-state: paused; }
     if (name === 'album') renderAlbum();
     if (name === 'loja') { album.stats.shopVisits++; saveAlbum(); renderShop(); }
     if (name === 'missoes') renderMissions();
+    if (name === 'campo') renderCampo(); else if (typeof cpSelect === 'function') { cpSelect(null); cpDrawerOpen(false, false); }
     if (name === 'booster') { if (album.pending) restorePending(); else if ((album.credits || 0) > 0) startPack(); }
     refreshCounts(); refreshWait();
     if (focus) $(HEADS[name]).focus({ preventScroll: true });
@@ -2787,6 +3140,8 @@ html[data-holo="lite"].stage-open .deck .thumb { animation-play-state: paused; }
   $('#bs-album2').addEventListener('click', function () { goTo('album'); });
   $('#bs-shop').addEventListener('click', function () { goTo('loja'); });
   $('#al-back').addEventListener('click', function () { goTo('colecao'); });
+  $('#cp-back').addEventListener('click', function () { goTo('colecao'); });
+  $('#cp-album').addEventListener('click', function () { goTo('album'); });
   $('#al-coll').addEventListener('click', function () { goTo('colecao'); });
   alBooster.addEventListener('click', function () {
     if (album.pending || (album.credits || 0) > 0) goTo('booster');
