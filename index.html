@@ -9,7 +9,7 @@
 body { margin: 0; font: 14px system-ui, sans-serif; }
 img { max-width: 100%; }
 </style>
-<!-- build-2026-12-01c: #campo com todas as cartas, só por link direto; antes build-2026-12-01b: página #campo (tabuleiro com cartas arrastáveis); antes build-2026-12-01a: gold rosé com mais rosa e dourado no lugar do branco; antes build-2026-11-30h: modo leve completo (céu, cartas e sombras mais leves) -->
+<!-- build-2026-12-01d: campo com cartas contidas, giro sem volta completa; antes build-2026-12-01c: #campo com todas as cartas, só por link direto; antes build-2026-12-01b: página #campo (tabuleiro com cartas arrastáveis); antes build-2026-12-01a: gold rosé com mais rosa e dourado no lugar do branco; antes build-2026-11-30h: modo leve completo (céu, cartas e sombras mais leves) -->
 <title>Cartas de Meteoritos e Impactitos</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -585,7 +585,7 @@ html[data-holo="lite"].stage-open .deck .thumb { animation-play-state: paused; }
 .cplead { margin: 0; max-width: 62ch; text-align: center; color: var(--ink-dim); font-size: .95rem; }
 .cbord {
   --fw: clamp(70px, 10.5vw, 128px);
-  position: relative; width: 100%; height: clamp(440px, calc(100svh - 250px), 880px);
+  position: relative; width: 100%; height: clamp(540px, calc(100svh - 190px), 980px);
   border-radius: 18px; border: 1px solid rgba(246, 198, 26, .3); overflow: hidden;
   background:
     linear-gradient(rgba(246, 198, 26, .05) 1px, transparent 1px) 0 0 / 48px 48px,
@@ -1390,6 +1390,7 @@ html[data-holo="lite"].stage-open .deck .thumb { animation-play-state: paused; }
   function thumbState(th) {
     var r = th.getBoundingClientRect(), cs = getComputedStyle(th);
     var rot = parseFloat(cs.rotate) || 0;
+    rot = ((rot + 180) % 360 + 360) % 360 - 180;   /* 270° e 360° valem -90° e 0°: sem voltas completas na animação */
     var scl = parseFloat(cs.scale) || 1;
     return { cx: r.left + r.width / 2, cy: r.top + r.height / 2, w: th.offsetWidth * scl, rot: rot };
   }
@@ -2583,7 +2584,7 @@ html[data-holo="lite"].stage-open .deck .thumb { animation-play-state: paused; }
   function cpFront(it) { var k = cpItems.indexOf(it); if (k < 0 || k === cpItems.length - 1) return; cpItems.splice(k, 1); cpItems.push(it); cpZ(); }
   function cpRender() {
     [].slice.call(cpBoard.querySelectorAll('.fcard')).forEach(function (e) { e.remove(); });
-    cpItems.forEach(cpMount); cpZ(); cpSelect(null);
+    cpItems.forEach(function (o) { cpSet(o, cpMount(o), o.x, o.y); }); cpZ(); cpSelect(null);
   }
   function cpPlaceTools() {
     var it = cpSel != null ? cpGet(cpSel) : null, el = it && cpEl(it.id);
@@ -2605,9 +2606,8 @@ html[data-holo="lite"].stage-open .deck .thumb { animation-play-state: paused; }
   }
   function cpAdd(i, ver, x, y) {
     if (cpItems.length >= 60) { cpSay('O campo está cheio (60 cartas). Remova alguma para colocar outra.'); return null; }
-    var m = cpFw() * 0.7, W = cpBoard.clientWidth || 1, H = cpBoard.clientHeight || 1;
-    var it = { id: ++cpSeq, i: i, v: ver, x: Math.max(m / W, Math.min(1 - m / W, x)), y: Math.max(m / H, Math.min(1 - m / H, y)), r: 0 };
-    cpItems.push(it); cpMount(it); cpZ(); cpSave();
+    var it = { id: ++cpSeq, i: i, v: ver, x: x, y: y, r: 0 };
+    cpItems.push(it); var el = cpMount(it); cpSet(it, el, x, y); cpZ(); cpSave();
     cpSay(CARDS[i].nome + ' colocada no campo, versão ' + cpVerName(ver) + '.');
     return it;
   }
@@ -2622,6 +2622,11 @@ html[data-holo="lite"].stage-open .deck .thumb { animation-play-state: paused; }
   function cpRotate(id) {
     var it = cpGet(id), el = it && cpEl(id); if (!it) return;
     it.r += 90; el.style.rotate = it.r + 'deg';
+    cpSet(it, el, it.x, it.y);
+    clearTimeout(it.rt);
+    it.rt = setTimeout(function () {   /* volta à posição original: zera o contador sem animar */
+      if (it.r >= 360) { it.r = it.r % 360; el.style.transition = 'none'; el.style.rotate = it.r + 'deg'; void el.offsetWidth; el.style.transition = ''; cpSave(); }
+    }, 480);
     el.setAttribute('aria-label', cpLabel(it) + ', girada ' + (((it.r % 360) + 360) % 360) + ' graus. Enter seleciona, setas movem, R gira, Delete remove.');
     cpPlaceTools(); cpSave();
     cpSay('Carta girada para ' + (((it.r % 360) + 360) % 360) + ' graus.');
@@ -2637,11 +2642,15 @@ html[data-holo="lite"].stage-open .deck .thumb { animation-play-state: paused; }
       btn: function () { return el; }
     });
   }
-  function cpMove(it, el, x, y) {
-    var W = cpBoard.clientWidth || 1, H = cpBoard.clientHeight || 1, m = cpFw() * 0.7;
-    it.x = Math.max(m / W, Math.min(1 - m / W, x)); it.y = Math.max(m / H, Math.min(1 - m / H, y));
-    el.style.left = (it.x * 100) + '%'; el.style.top = (it.y * 100) + '%';
+  /* a carta inteira fica dentro do campo, também depois de girar (girada 90°, largura e altura trocam) */
+  function cpSet(it, el, x, y) {
+    var W = cpBoard.clientWidth || 1, H = cpBoard.clientHeight || 1, w = (el && el.offsetWidth) || cpFw(), h = w * 1.4;
+    var odd = Math.round(it.r / 90) % 2 !== 0, hx = (odd ? h : w) / 2 + 2, hy = (odd ? w : h) / 2 + 2;
+    it.x = Math.max(hx / W, Math.min(1 - hx / W, x)); it.y = Math.max(hy / H, Math.min(1 - hy / H, y));
+    if (el) { el.style.left = (it.x * 100) + '%'; el.style.top = (it.y * 100) + '%'; }
   }
+  function cpMove(it, el, x, y) { cpSet(it, el, x, y); }
+  function cpFitAll() { cpItems.forEach(function (o) { cpSet(o, cpEl(o.id), o.x, o.y); }); }
 
   cpBoard.addEventListener('pointerdown', function (e) {
     var el = e.target.closest('.fcard');
@@ -2689,7 +2698,7 @@ html[data-holo="lite"].stage-open .deck .thumb { animation-play-state: paused; }
   $('#cp-rot').addEventListener('click', function () { if (cpSel != null) cpRotate(cpSel); });
   $('#cp-eye').addEventListener('click', function () { if (cpSel != null) cpOpen(cpSel); });
   $('#cp-del').addEventListener('click', function () { if (cpSel != null) cpRemove(cpSel); });
-  window.addEventListener('resize', function () { if (cpSel != null) cpPlaceTools(); });
+  window.addEventListener('resize', function () { if (!screenCp.hidden) { cpFitAll(); if (cpSel != null) cpPlaceTools(); } });
   cpClear.addEventListener('click', function () {
     if (!cpItems.length) { cpSay('O campo já está vazio.'); return; }
     if (!cpArm) {
