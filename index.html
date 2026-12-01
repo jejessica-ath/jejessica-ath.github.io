@@ -9,7 +9,7 @@
 body { margin: 0; font: 14px system-ui, sans-serif; }
 img { max-width: 100%; }
 </style>
-<!-- build-2026-12-01e: gaveta do campo empurra o tabuleiro; antes build-2026-12-01d: campo com cartas contidas, giro sem volta completa; antes build-2026-12-01c: #campo com todas as cartas, só por link direto; antes build-2026-12-01b: página #campo (tabuleiro com cartas arrastáveis); antes build-2026-12-01a: gold rosé com mais rosa e dourado no lugar do branco; antes build-2026-11-30h: modo leve completo (céu, cartas e sombras mais leves) -->
+<!-- build-2026-12-01f: cartas novas no campo ocupam lugares livres em grade; antes build-2026-12-01e: gaveta do campo empurra o tabuleiro; antes build-2026-12-01d: campo com cartas contidas, giro sem volta completa; antes build-2026-12-01c: #campo com todas as cartas, só por link direto; antes build-2026-12-01b: página #campo (tabuleiro com cartas arrastáveis); antes build-2026-12-01a: gold rosé com mais rosa e dourado no lugar do branco; antes build-2026-11-30h: modo leve completo (céu, cartas e sombras mais leves) -->
 <title>Cartas de Meteoritos e Impactitos</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2584,6 +2584,23 @@ html[data-holo="lite"].stage-open .deck .thumb { animation-play-state: paused; }
   }
   function cpZ() { cpItems.forEach(function (o, k) { var e = cpEl(o.id); if (e) e.style.zIndex = String(k + 1); }); }
   function cpFront(it) { var k = cpItems.indexOf(it); if (k < 0 || k === cpItems.length - 1) return; cpItems.splice(k, 1); cpItems.push(it); cpZ(); }
+  /* próximo lugar livre para uma carta nova: grade centrada no campo, do centro para fora, sem cobrir as que já estão lá */
+  function cpFreeSpot() {
+    var W = cpBoard.clientWidth || 1, H = cpBoard.clientHeight || 1, w = cpFw(), h = w * 1.4, g = 12;
+    var cols = Math.max(1, Math.floor((W - g) / (w + g))), rows = Math.max(1, Math.floor((H - g) / (h + g))), slots = [];
+    for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) {
+      var dx = (c - (cols - 1) / 2) * (w + g), dy = (r - (rows - 1) / 2) * (h + g);
+      slots.push({ dx: dx, dy: dy, d: dx * dx + dy * dy });
+    }
+    slots.sort(function (a, b) { return a.d - b.d; });
+    for (var k = 0; k < slots.length; k++) {
+      var px = W / 2 + slots[k].dx, py = H / 2 + slots[k].dy;
+      var free = cpItems.every(function (o) { return Math.abs(o.x * W - px) > w * 0.9 || Math.abs(o.y * H - py) > h * 0.9; });
+      if (free) return { x: px / W, y: py / H };
+    }
+    var n = cpPlaced++ % 8;
+    return { x: 0.5 + (n - 3.5) * 0.03, y: 0.5 + (n - 3.5) * 0.03 };
+  }
   function cpRender() {
     [].slice.call(cpBoard.querySelectorAll('.fcard')).forEach(function (e) { e.remove(); });
     cpItems.forEach(function (o) { cpSet(o, cpMount(o), o.x, o.y); }); cpZ(); cpSelect(null);
@@ -2756,8 +2773,8 @@ html[data-holo="lite"].stage-open .deck .thumb { animation-play-state: paused; }
       var add = document.createElement('button'); add.type = 'button'; add.className = 'cpadd'; add.textContent = '+';
       add.setAttribute('aria-label', 'Adicionar ' + c.nome + ' ao campo');
       add.addEventListener('click', function () {
-        var k = cpPlaced++ % 6;
-        cpAdd(i, cpVer[c.codigo] || 'normal', 0.5 + (k - 2.5) * 0.045, 0.5 + (k - 2.5) * 0.04);
+        var sp = cpFreeSpot();
+        cpAdd(i, cpVer[c.codigo] || 'normal', sp.x, sp.y);
       });
       li.appendChild(add);
       li.addEventListener('pointerdown', function (e) { cpListDown(e, li, i); });
