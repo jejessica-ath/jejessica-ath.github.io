@@ -9,7 +9,7 @@
 body { margin: 0; font: 14px system-ui, sans-serif; }
 img { max-width: 100%; }
 </style>
-<!-- build-2026-12-01f: cartas novas no campo ocupam lugares livres em grade; antes build-2026-12-01e: gaveta do campo empurra o tabuleiro; antes build-2026-12-01d: campo com cartas contidas, giro sem volta completa; antes build-2026-12-01c: #campo com todas as cartas, só por link direto; antes build-2026-12-01b: página #campo (tabuleiro com cartas arrastáveis); antes build-2026-12-01a: gold rosé com mais rosa e dourado no lugar do branco; antes build-2026-11-30h: modo leve completo (céu, cartas e sombras mais leves) -->
+<!-- build-2026-12-01g: campo, cartas holo/gold presas por position:relative; antes build-2026-12-01f: cartas novas no campo ocupam lugares livres em grade; antes build-2026-12-01e: gaveta do campo empurra o tabuleiro; antes build-2026-12-01d: campo com cartas contidas, giro sem volta completa; antes build-2026-12-01c: #campo com todas as cartas, só por link direto; antes build-2026-12-01b: página #campo (tabuleiro com cartas arrastáveis); antes build-2026-12-01a: gold rosé com mais rosa e dourado no lugar do branco; antes build-2026-11-30h: modo leve completo (céu, cartas e sombras mais leves) -->
 <title>Cartas de Meteoritos e Impactitos</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -598,7 +598,7 @@ html[data-holo="lite"].stage-open .deck .thumb { animation-play-state: paused; }
 }
 .cbord::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(246, 198, 26, .22); pointer-events: none; }
 .cbord::after { content: ""; position: absolute; left: 50%; top: 50%; width: 96px; height: 96px; margin: -48px 0 0 -48px; border-radius: 50%; border: 1px solid rgba(246, 198, 26, .22); pointer-events: none; }
-.fcard { position: absolute; width: var(--fw); translate: -50% -50%; cursor: grab; touch-action: none; animation: none; outline: none; -webkit-tap-highlight-color: transparent; }
+.cbord .fcard, .cbord .thumb.is-holo.fcard { position: absolute; width: var(--fw); translate: -50% -50%; cursor: grab; touch-action: none; animation: none; outline: none; -webkit-tap-highlight-color: transparent; }
 .fcard.sel { box-shadow: 0 0 0 2px var(--gold), 0 0 24px rgba(246, 198, 26, .55), 0 16px 36px rgba(0, 0, 0, .6); }
 .fcard.drag { cursor: grabbing; scale: 1.07; box-shadow: 0 26px 46px rgba(0, 0, 0, .7), 0 0 30px rgba(169, 138, 255, .45); }
 .fcard:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
