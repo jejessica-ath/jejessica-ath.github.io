@@ -9,7 +9,7 @@
 body { margin: 0; font: 14px system-ui, sans-serif; }
 img { max-width: 100%; }
 </style>
-<!-- build-2026-12-01d: campo com cartas contidas, giro sem volta completa; antes build-2026-12-01c: #campo com todas as cartas, só por link direto; antes build-2026-12-01b: página #campo (tabuleiro com cartas arrastáveis); antes build-2026-12-01a: gold rosé com mais rosa e dourado no lugar do branco; antes build-2026-11-30h: modo leve completo (céu, cartas e sombras mais leves) -->
+<!-- build-2026-12-01e: gaveta do campo empurra o tabuleiro; antes build-2026-12-01d: campo com cartas contidas, giro sem volta completa; antes build-2026-12-01c: #campo com todas as cartas, só por link direto; antes build-2026-12-01b: página #campo (tabuleiro com cartas arrastáveis); antes build-2026-12-01a: gold rosé com mais rosa e dourado no lugar do branco; antes build-2026-11-30h: modo leve completo (céu, cartas e sombras mais leves) -->
 <title>Cartas de Meteoritos e Impactitos</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -581,7 +581,9 @@ html[data-holo="lite"].stage-open .deck .thumb { animation-play-state: paused; }
 
 
 /* ---------- Campo ---------- */
-.cpmain { max-width: 1240px; gap: 12px; }
+.cpmain { max-width: 1240px; gap: 12px; box-sizing: border-box; }
+/* telas largas: a gaveta aberta empurra o campo, em vez de cobrir a metade direita dele */
+@media (min-width: 900px) { .cpmain { transition: padding .28s cubic-bezier(.2, .85, .25, 1); } .cp-open .cpmain { padding-right: 334px; max-width: none; } }
 .cplead { margin: 0; max-width: 62ch; text-align: center; color: var(--ink-dim); font-size: .95rem; }
 .cbord {
   --fw: clamp(70px, 10.5vw, 128px);
@@ -2665,13 +2667,13 @@ html[data-holo="lite"].stage-open .deck .thumb { animation-play-state: paused; }
   });
   cpBoard.addEventListener('pointermove', function (e) {
     var d = cpDrag; if (!d || e.pointerId !== d.pid) return;
-    if (!d.moved) { if (Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 5) return; d.moved = true; d.el.classList.add('drag'); }
+    if (!d.moved) { if (Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 5) return; d.moved = true; d.el.classList.add('drag'); cpDrawer.classList.add('dragging'); }
     var rc = cpBoard.getBoundingClientRect();
     cpMove(d.it, d.el, (e.clientX - d.ox - rc.left) / rc.width, (e.clientY - d.oy - rc.top) / rc.height);
   });
   function cpEnd(e) {
     var d = cpDrag; if (!d || e.pointerId !== d.pid) return;
-    cpDrag = null; d.el.classList.remove('drag');
+    cpDrag = null; d.el.classList.remove('drag'); cpDrawer.classList.remove('dragging');
     try { d.el.releasePointerCapture(e.pointerId); } catch (_) {}
     if (d.moved) { cpSave(); cpSelect(d.wasSel ? d.it.id : null); }
     else if (e.type === 'pointerup') cpSelect(d.it.id);
@@ -2712,7 +2714,8 @@ html[data-holo="lite"].stage-open .deck .thumb { animation-play-state: paused; }
 
   /* gaveta de cartas */
   function cpDrawerOpen(on, focus) {
-    cpDrawer.classList.toggle('open', on);
+    cpDrawer.classList.toggle('open', on); screenCp.classList.toggle('cp-open', on);
+    setTimeout(function () { if (!screenCp.hidden) { cpFitAll(); cpPlaceTools(); } }, 320);
     cpTab.hidden = on; cpTab.setAttribute('aria-expanded', on ? 'true' : 'false');
     cpDrawer.inert = !on;
     if (on) { cpRenderList(); if (focus) $('#cp-close').focus({ preventScroll: true }); }
