@@ -9,7 +9,7 @@
 body { margin: 0; font: 14px system-ui, sans-serif; }
 img { max-width: 100%; }
 </style>
-<!-- build-2026-12-01h: contador de vida no campo; antes build-2026-12-01g: campo, cartas holo/gold presas por position:relative; antes build-2026-12-01f: cartas novas no campo ocupam lugares livres em grade; antes build-2026-12-01e: gaveta do campo empurra o tabuleiro; antes build-2026-12-01d: campo com cartas contidas, giro sem volta completa; antes build-2026-12-01c: #campo com todas as cartas, só por link direto; antes build-2026-12-01b: página #campo (tabuleiro com cartas arrastáveis); antes build-2026-12-01a: gold rosé com mais rosa e dourado no lugar do branco; antes build-2026-11-30h: modo leve completo (céu, cartas e sombras mais leves) -->
+<!-- build-2026-12-01j: botão Campo liberado pelo toque secreto dos 5 boosters; antes build-2026-12-01i: histórico de vida, d20 e marcador hexagonal; antes build-2026-12-01h: contador de vida no campo; antes build-2026-12-01g: campo, cartas holo/gold presas por position:relative; antes build-2026-12-01f: cartas novas no campo ocupam lugares livres em grade; antes build-2026-12-01e: gaveta do campo empurra o tabuleiro; antes build-2026-12-01d: campo com cartas contidas, giro sem volta completa; antes build-2026-12-01c: #campo com todas as cartas, só por link direto; antes build-2026-12-01b: página #campo (tabuleiro com cartas arrastáveis); antes build-2026-12-01a: gold rosé com mais rosa e dourado no lugar do branco; antes build-2026-11-30h: modo leve completo (céu, cartas e sombras mais leves) -->
 <title>Cartas de Meteoritos e Impactitos</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -584,6 +584,33 @@ html[data-holo="lite"].stage-open .deck .thumb { animation-play-state: paused; }
 .cpmain { max-width: 1240px; gap: 12px; box-sizing: border-box; }
 /* telas largas: a gaveta aberta empurra o campo, em vez de cobrir a metade direita dele */
 @media (min-width: 900px) { .cpmain { transition: padding .28s cubic-bezier(.2, .85, .25, 1); } .cp-open .cpmain { padding-right: 334px; max-width: none; } }
+.cptop { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; }
+.cpd20 { position: relative; width: 66px; height: 66px; padding: 0; border: 0; border-radius: 14px; background: rgba(20, 24, 54, .85); color: #5ff0e0; cursor: pointer; display: grid; place-items: center; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.cpd20 svg { position: absolute; inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); filter: drop-shadow(0 0 6px rgba(95, 240, 224, .45)); }
+.cpd20 b { position: relative; font: 700 1.25rem var(--font-display); color: var(--ink); font-variant-numeric: tabular-nums; margin-top: 3px; }
+.cpd20:hover svg { filter: drop-shadow(0 0 10px rgba(95, 240, 224, .8)); }
+.cpd20:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.cpd20.crit b { color: var(--gold); } .cpd20.fail b { color: #ff9b9b; }
+.cpd20.roll svg { animation: d20spin .7s cubic-bezier(.2, .8, .3, 1); }
+@keyframes d20spin { from { transform: rotate(0) scale(.9); } 60% { transform: rotate(540deg) scale(1.12); } to { transform: rotate(720deg) scale(1); } }
+@media (prefers-reduced-motion: reduce) { .cpd20.roll svg { animation: none; } }
+.cphist { width: min(100%, 420px); border-radius: 14px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(20, 24, 54, .7); }
+.cphist summary { min-height: 44px; display: flex; align-items: center; padding: 0 14px; cursor: pointer; font: 500 .85rem var(--font-display); letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+.cphist summary:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 14px; }
+.cphist summary span { margin-left: 8px; color: var(--ink-dim); letter-spacing: 0; }
+.cphbody { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 0 12px 14px; }
+.cphlist { list-style: none; margin: 0; padding: 0; width: 100%; max-height: 168px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+.cphlist li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 12px; border-radius: 8px; background: rgba(255, 255, 255, .06); font-variant-numeric: tabular-nums; }
+.cphlist .dn { color: #ff9b9b; font-weight: 600; } .cphlist .up { color: #8ff0b4; font-weight: 600; }
+.cphlist .tot { color: var(--ink-dim); }
+.cpmk {
+  position: absolute; z-index: 6; right: 3%; bottom: 2.5%; width: 36%; aspect-ratio: 1.1547;
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+  background: #0a6b66; display: grid; place-items: center; cursor: text;
+}
+.cpmk::before { content: ""; position: absolute; inset: 7% 5%; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); background: linear-gradient(150deg, #7bfbee, #17bfae); }
+.cpmk input { position: relative; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; text-align: center; color: #032b29; font: 800 calc(var(--fw) * .17) var(--font-display); cursor: text; touch-action: manipulation; user-select: text; -webkit-user-select: text; }
+.cpmk input:focus { outline: none; background: rgba(255, 255, 255, .35); }
 .cplife { display: flex; align-items: center; gap: 10px; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(246, 198, 26, .4); background: rgba(20, 24, 54, .85); }
 .cplifel { font: 500 .95rem var(--font-display); letter-spacing: .18em; text-transform: uppercase; color: var(--gold); margin-right: 4px; }
 .cplb { width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .3); background: rgba(255, 255, 255, .06); color: var(--ink); font-size: 1.6rem; line-height: 1; cursor: pointer; display: grid; place-items: center; padding: 0; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
@@ -792,6 +819,7 @@ html[data-holo="lite"].stage-open .deck .thumb { animation-play-state: paused; }
     <div class="albumbar" id="albumbar" hidden>
       <button id="open-album" class="btn" type="button">Meu álbum <span class="pill" id="pill-c" aria-hidden="true">0/22</span></button>
       <button id="open-loja" class="btn" type="button">Loja <span class="pill" id="pill-p" aria-hidden="true">0</span></button>
+      <button id="open-campo" class="btn" type="button" hidden>Campo</button>
       <button id="open-missoes" class="btn" type="button">Missões <span class="pill" id="pill-m" aria-hidden="true" hidden>0</span></button>
     </div>
     <p class="litewrap"><button id="co-lite" class="btn litebtn" type="button" aria-pressed="false"></button></p>
@@ -853,6 +881,7 @@ html[data-holo="lite"].stage-open .deck .thumb { animation-play-state: paused; }
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
         <span>Coleção</span>
       </button>
+      <button id="al-campo" class="bback" type="button" hidden><span>Campo</span></button>
     </div>
     <div class="amain">
       <h2 id="al-title" class="atitle" tabindex="-1">Meu álbum</h2>
@@ -1000,12 +1029,26 @@ html[data-holo="lite"].stage-open .deck .thumb { animation-play-state: paused; }
     <div class="amain cpmain">
       <h2 id="cp-title" class="atitle" tabindex="-1">Campo</h2>
       <p class="cplead">Modo de teste: todas as cartas e versões estão disponíveis. Abra a aba “Cartas” à direita e arraste uma carta para o campo. Toque numa carta do campo para girar, ver de perto ou remover. Arraste-a para mudar de lugar.</p>
-      <div class="cplife" role="group" aria-labelledby="cp-life-l">
+      <div class="cptop">
+        <div class="cplife" role="group" aria-labelledby="cp-life-l">
         <span id="cp-life-l" class="cplifel">Vida</span>
         <button id="cp-life-m" class="cplb" type="button" aria-label="Diminuir 1 de vida">−</button>
         <input id="cp-life" class="cplifev" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="4" value="20" aria-label="Vida, clique para editar">
         <button id="cp-life-p" class="cplb" type="button" aria-label="Aumentar 1 de vida">+</button>
       </div>
+        <button id="cp-d20" class="cpd20" type="button" aria-label="Rolar dado de 20 lados. Último resultado: nenhum">
+          <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M32 3l26 15v28L32 61 6 46V18z"/><path d="M32 14l17 30H15z" opacity=".55"/><path d="M32 3v11M58 18L49 44M6 18l9 26M32 61V44" opacity=".55"/></svg>
+          <b id="cp-d20-n" aria-hidden="true">20</b>
+        </button>
+      </div>
+      <details class="cphist" id="cp-hist">
+        <summary>Histórico de vida <span id="cp-hist-n">(0)</span></summary>
+        <div class="cphbody">
+          <p id="cp-hist-empty" class="cpempty">Nenhuma alteração ainda.</p>
+          <ol id="cp-hist-list" class="cphlist"></ol>
+          <button id="cp-hist-clear" class="btn" type="button">Limpar histórico</button>
+        </div>
+      </details>
       <div id="cp-board" class="cbord cpv" role="group" aria-label="Campo de jogo" tabindex="-1">
         <div id="cp-tools" class="cptools" hidden>
           <button id="cp-rot" class="cpb" type="button" aria-label="Girar a carta 90 graus" title="Girar 90°"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></button>
@@ -1865,12 +1908,21 @@ html[data-holo="lite"].stage-open .deck .thumb { animation-play-state: paused; }
     alPaste.value = '';
     albumMsg('Álbum restaurado: ' + (ownedCount() - before) + ' carta(s) nova(s), total de ' + ownedCount() + ' de ' + N + '.');
   });
+  /* o botão "Campo" só aparece depois do toque secreto (4 vezes) que libera os 5 boosters */
+  var CAMPO_KEY = 'cartas-meteoritos-campo-liberado';
+  function campoUnlocked() { try { return localStorage.getItem(CAMPO_KEY) === '1'; } catch (_) { return false; } }
+  function campoUnlock(save) {
+    if (save) { try { localStorage.setItem(CAMPO_KEY, '1'); } catch (_) {} }
+    $('#open-campo').hidden = false; $('#al-campo').hidden = false;
+  }
+  if (campoUnlocked()) campoUnlock(false);
   /* depuração: 4 toques seguidos zeram a espera do próximo booster */
   var dbgN = 0, dbgT = 0, dbgBtn = $('#al-dbg');
   dbgBtn.addEventListener('click', function () {
     clearTimeout(dbgT); dbgN++;
     if (dbgN < 4) { dbgT = setTimeout(function () { dbgN = 0; }, 2500); return; }
     dbgN = 0;
+    campoUnlock(true);
     var add = Math.max(0, Math.min(5, MAX_CREDITS - (album.credits || 0)));
     album.credits = (album.credits || 0) + add; saveAlbum(); refreshCounts(); refreshWait();
     dbgBtn.classList.add('ok'); setTimeout(function () { dbgBtn.classList.remove('ok'); }, 700);
@@ -2565,14 +2617,14 @@ html[data-holo="lite"].stage-open .deck .thumb { animation-play-state: paused; }
   var cpFw = function () { return Math.max(70, Math.min(128, window.innerWidth * 0.105)); };
   function cpIdx(code) { for (var k = 0; k < CARDS.length; k++) if (CARDS[k].codigo === code) return k; return -1; }
   function cpSave() {
-    try { localStorage.setItem(CP_KEY, JSON.stringify({ items: cpItems.map(function (o) { return { c: CARDS[o.i].codigo, v: o.v, x: +o.x.toFixed(4), y: +o.y.toFixed(4), r: ((o.r % 360) + 360) % 360 }; }) })); } catch (_) {}
+    try { localStorage.setItem(CP_KEY, JSON.stringify({ items: cpItems.map(function (o) { return { c: CARDS[o.i].codigo, v: o.v, m: o.m, x: +o.x.toFixed(4), y: +o.y.toFixed(4), r: ((o.r % 360) + 360) % 360 }; }) })); } catch (_) {}
   }
   (function cpLoad() {
     try {
       var r = JSON.parse(localStorage.getItem(CP_KEY) || 'null');
       if (r && Array.isArray(r.items)) r.items.slice(0, 60).forEach(function (o) {
         var i = cpIdx(o && o.c); if (i < 0) return;
-        cpItems.push({ id: ++cpSeq, i: i, v: (o.v === 'holo' || o.v === 'gold') ? o.v : 'normal', x: cpClamp(o.x), y: cpClamp(o.y), r: Number(o.r) || 0 });
+        cpItems.push({ id: ++cpSeq, i: i, v: (o.v === 'holo' || o.v === 'gold') ? o.v : 'normal', m: isFinite(parseInt(o.m, 10)) ? Math.max(-999, Math.min(999, parseInt(o.m, 10))) : 1, x: cpClamp(o.x), y: cpClamp(o.y), r: Number(o.r) || 0 });
       });
     } catch (_) {}
   })();
@@ -2595,6 +2647,23 @@ html[data-holo="lite"].stage-open .deck .thumb { animation-play-state: paused; }
     el.tabIndex = 0; el.setAttribute('role', 'button');
     el.setAttribute('aria-label', cpLabel(it) + '. Enter seleciona, setas movem, R gira, Delete remove.');
     el.style.left = (it.x * 100) + '%'; el.style.top = (it.y * 100) + '%'; el.style.rotate = it.r + 'deg';
+    /* marcador hexagonal: começa em 1; clique e digite para mudar */
+    var mk = document.createElement('span'); mk.className = 'cpmk';
+    var inp = document.createElement('input'); inp.type = 'text'; inp.inputMode = 'numeric'; inp.autocomplete = 'off'; inp.maxLength = 4; inp.spellcheck = false;
+    var mkLabel = function () { inp.setAttribute('aria-label', 'Marcador de ' + CARDS[it.i].nome + ': ' + it.m + '. Clique para editar'); };
+    inp.value = String(it.m); mkLabel();
+    var commit = function () {
+      var t = inp.value.replace(/\u2212/g, '-').trim();
+      if (/^[+-]?\d{1,3}$/.test(t)) { var nv = parseInt(t, 10); if (nv !== it.m) { it.m = nv; cpSave(); say('Marcador de ' + CARDS[it.i].nome + ': ' + nv); } }
+      inp.value = String(it.m); mkLabel();
+    };
+    inp.addEventListener('focus', function () { inp.select(); });
+    inp.addEventListener('change', commit); inp.addEventListener('blur', commit);
+    inp.addEventListener('keydown', function (e) {
+      e.stopPropagation();
+      if (e.key === 'Enter') { inp.blur(); } else if (e.key === 'Escape') { inp.value = String(it.m); inp.blur(); }
+    });
+    mk.appendChild(inp); el.appendChild(mk);
     cpBoard.insertBefore(el, cpTools);
     return el;
   }
@@ -2641,7 +2710,7 @@ html[data-holo="lite"].stage-open .deck .thumb { animation-play-state: paused; }
   }
   function cpAdd(i, ver, x, y) {
     if (cpItems.length >= 60) { cpSay('O campo está cheio (60 cartas). Remova alguma para colocar outra.'); return null; }
-    var it = { id: ++cpSeq, i: i, v: ver, x: x, y: y, r: 0 };
+    var it = { id: ++cpSeq, i: i, v: ver, m: 1, x: x, y: y, r: 0 };
     cpItems.push(it); var el = cpMount(it); cpSet(it, el, x, y); cpZ(); cpSave();
     cpSay(CARDS[i].nome + ' colocada no campo, versão ' + cpVerName(ver) + '.');
     return it;
@@ -2688,6 +2757,7 @@ html[data-holo="lite"].stage-open .deck .thumb { animation-play-state: paused; }
   function cpFitAll() { cpItems.forEach(function (o) { cpSet(o, cpEl(o.id), o.x, o.y); }); }
 
   cpBoard.addEventListener('pointerdown', function (e) {
+    if (e.target.closest('.cpmk')) return;
     var el = e.target.closest('.fcard');
     if (!el) { if (!e.target.closest('#cp-tools')) cpSelect(null); return; }
     if (e.button > 0) return;
@@ -2748,8 +2818,31 @@ html[data-holo="lite"].stage-open .deck .thumb { animation-play-state: paused; }
   /* contador de vida: começa em 20, + e − mexem de 1 em 1, e o número pode ser digitado */
   var cpLife = $('#cp-life'), LIFE_KEY = 'cartas-meteoritos-campo-vida', lifeV = 20;
   try { var lv = parseInt(localStorage.getItem(LIFE_KEY), 10); if (isFinite(lv)) lifeV = Math.max(-999, Math.min(999, lv)); } catch (_) {}
-  function lifeSet(v, announce) {
+  var HIST_KEY = 'cartas-meteoritos-campo-vida-hist', lifeHist = [], histT = 0;
+  try { var hh = JSON.parse(localStorage.getItem(HIST_KEY) || '[]'); if (Array.isArray(hh)) lifeHist = hh.filter(function (x) { return x && isFinite(x.d) && isFinite(x.v); }).slice(-200); } catch (_) {}
+  var hList = $('#cp-hist-list'), hN = $('#cp-hist-n'), hEmpty = $('#cp-hist-empty'), hClear = $('#cp-hist-clear');
+  function histSave() { try { localStorage.setItem(HIST_KEY, JSON.stringify(lifeHist)); } catch (_) {} }
+  function histRender() {
+    hList.textContent = '';
+    lifeHist.slice().reverse().forEach(function (x) {
+      var li = document.createElement('li');
+      var a = document.createElement('span'); a.className = x.d < 0 ? 'dn' : 'up'; a.textContent = (x.d < 0 ? '−' : '+') + Math.abs(x.d);
+      var b = document.createElement('span'); b.className = 'tot'; b.textContent = '→ ' + x.v;
+      li.appendChild(a); li.appendChild(b); hList.appendChild(li);
+    });
+    hN.textContent = '(' + lifeHist.length + ')'; hEmpty.hidden = lifeHist.length > 0; hClear.hidden = lifeHist.length === 0;
+  }
+  function histLog(d, v, merge) {
+    var last = lifeHist[lifeHist.length - 1], now = Date.now();
+    /* toques seguidos no mesmo sentido, em menos de 2 s, viram uma só linha (ex.: −5 → 15) */
+    if (merge && last && last.m && now - histT < 2000 && (last.d < 0) === (d < 0)) { last.d += d; last.v = v; }
+    else { lifeHist.push({ d: d, v: v, m: !!merge }); if (lifeHist.length > 200) lifeHist.shift(); }
+    histT = now; histSave(); histRender();
+  }
+  hClear.addEventListener('click', function () { lifeHist = []; histSave(); histRender(); say('Histórico de vida limpo.'); });
+  function lifeSet(v, announce, how) {
     v = Math.max(-999, Math.min(999, Math.round(v)));
+    if (how && v !== lifeV) histLog(v - lifeV, v, how === 'step');
     lifeV = v; cpLife.value = String(v); cpLife.classList.toggle('low', v <= 5);
     cpLife.setAttribute('aria-label', 'Vida: ' + v + '. Clique para editar');
     try { localStorage.setItem(LIFE_KEY, String(v)); } catch (_) {}
@@ -2757,10 +2850,10 @@ html[data-holo="lite"].stage-open .deck .thumb { animation-play-state: paused; }
   }
   function lifeCommit() {
     var t = cpLife.value.replace(/\u2212/g, '-').trim();
-    if (/^[+-]?\d{1,3}$/.test(t)) lifeSet(parseInt(t, 10), true); else cpLife.value = String(lifeV);
+    if (/^[+-]?\d{1,3}$/.test(t)) lifeSet(parseInt(t, 10), true, 'edit'); else cpLife.value = String(lifeV);
   }
-  $('#cp-life-m').addEventListener('click', function () { lifeSet(lifeV - 1, true); });
-  $('#cp-life-p').addEventListener('click', function () { lifeSet(lifeV + 1, true); });
+  $('#cp-life-m').addEventListener('click', function () { lifeSet(lifeV - 1, true, 'step'); });
+  $('#cp-life-p').addEventListener('click', function () { lifeSet(lifeV + 1, true, 'step'); });
   cpLife.addEventListener('focus', function () { cpLife.select(); });
   cpLife.addEventListener('click', function () { cpLife.select(); });
   cpLife.addEventListener('change', lifeCommit);
@@ -2768,10 +2861,30 @@ html[data-holo="lite"].stage-open .deck .thumb { animation-play-state: paused; }
   cpLife.addEventListener('keydown', function (e) {
     if (e.key === 'Enter') { lifeCommit(); cpLife.blur(); }
     else if (e.key === 'Escape') { cpLife.value = String(lifeV); cpLife.blur(); }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); lifeSet(lifeV + 1, true); cpLife.select(); }
-    else if (e.key === 'ArrowDown') { e.preventDefault(); lifeSet(lifeV - 1, true); cpLife.select(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); lifeSet(lifeV + 1, true, 'step'); cpLife.select(); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); lifeSet(lifeV - 1, true, 'step'); cpLife.select(); }
   });
-  lifeSet(lifeV, false);
+  lifeSet(lifeV, false); histRender();
+
+  /* dado de 20 lados */
+  var d20 = $('#cp-d20'), d20n = $('#cp-d20-n'), d20T = 0;
+  function rnd20() { try { var a = new Uint32Array(1); crypto.getRandomValues(a); return 1 + a[0] % 20; } catch (_) { return 1 + Math.floor(Math.random() * 20); } }
+  d20.addEventListener('click', function () {
+    if (d20T) return;
+    var res = rnd20(), steps = reduce() ? 0 : 9, k = 0;
+    d20.classList.remove('crit', 'fail', 'roll'); void d20.offsetWidth;
+    var fin = function () {
+      d20T = 0; d20n.textContent = String(res); d20.classList.remove('roll');
+      d20.classList.toggle('crit', res === 20); d20.classList.toggle('fail', res === 1);
+      d20.setAttribute('aria-label', 'Rolar dado de 20 lados. Último resultado: ' + res);
+      say('Dado de 20 lados: ' + res + (res === 20 ? ', acerto crítico' : res === 1 ? ', falha crítica' : ''));
+    };
+    if (!steps) { fin(); return; }
+    d20.classList.add('roll');
+    d20T = setInterval(function () {
+      if (++k >= steps) { clearInterval(d20T); fin(); } else d20n.textContent = String(1 + Math.floor(Math.random() * 20));
+    }, 75);
+  });
 
   /* gaveta de cartas */
   function cpDrawerOpen(on, focus) {
@@ -3213,6 +3326,8 @@ html[data-holo="lite"].stage-open .deck .thumb { animation-play-state: paused; }
   $('#bs-album2').addEventListener('click', function () { goTo('album'); });
   $('#bs-shop').addEventListener('click', function () { goTo('loja'); });
   $('#al-back').addEventListener('click', function () { goTo('colecao'); });
+  $('#al-campo').addEventListener('click', function () { goTo('campo'); });
+  $('#open-campo').addEventListener('click', function () { goTo('campo'); });
   $('#cp-back').addEventListener('click', function () { goTo('colecao'); });
   $('#cp-album').addEventListener('click', function () { goTo('album'); });
   $('#al-coll').addEventListener('click', function () { goTo('colecao'); });
