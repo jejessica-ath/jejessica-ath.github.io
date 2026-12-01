@@ -9,7 +9,7 @@
 body { margin: 0; font: 14px system-ui, sans-serif; }
 img { max-width: 100%; }
 </style>
-<!-- build-2026-11-30g: carta grande no computador (controles ao lado) -->
+<!-- build-2026-11-30h: modo leve completo (céu, cartas e sombras mais leves) -->
 <title>Cartas de Meteoritos e Impactitos</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -570,6 +570,14 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
   html[data-holo="lite"] .album-grid .card:hover .holo.h2 b, html[data-holo="lite"] .album-grid .card:focus-visible .holo.h2 b { animation: twinkle var(--t) ease-in-out var(--dl) infinite; }
 }
 .litebtn { min-height: 44px; }
+.litewrap { margin: 16px 0 0; }
+.litewrap .litebtn { font-size: .85rem; padding: 0 14px; color: var(--ink-dim); }
+/* modo leve: sombras menores (sem animar o desfoque), cartas do céu paradas quando há uma carta aberta, céu pré-desenhado */
+html[data-holo="lite"] .thumb {
+  box-shadow: 0 10px 18px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .08);
+  transition: rotate .4s cubic-bezier(.2, .85, .25, 1), scale .4s cubic-bezier(.2, .85, .25, 1);
+}
+html[data-holo="lite"].stage-open .deck .thumb { animation-play-state: paused; }
 
 .tag.goldtag { right: auto; left: -8px; top: 22px; color: #3a1620; background: linear-gradient(100deg, #f6c9bd, #ffe9d6, #e5a198, #c97b84); }
 /* ---------- Gold rosé: o mesmo efeito do holo, em tons de ouro rosado (mais raro que o arco-íris) ---------- */
@@ -707,6 +715,7 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
       <button id="open-loja" class="btn" type="button">Loja <span class="pill" id="pill-p" aria-hidden="true">0</span></button>
       <button id="open-missoes" class="btn" type="button">Missões <span class="pill" id="pill-m" aria-hidden="true" hidden>0</span></button>
     </div>
+    <p class="litewrap"><button id="co-lite" class="btn litebtn" type="button" aria-pressed="false"></button></p>
   </header>
   <main id="cartas" tabindex="-1">
     <ul class="deck" id="deck" role="list"></ul>
@@ -820,7 +829,7 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
         </label>
         <p class="lnote" id="al-shown" role="status"></p>
       </div>
-      <button id="al-lite" class="btn litebtn" type="button" aria-pressed="false" hidden></button>
+      <button id="al-lite" class="btn litebtn" type="button" aria-pressed="false"></button>
       <ul class="album-grid" id="album-grid" role="list"></ul>
       <div class="bactions">
         <button id="al-booster" class="btn primary" type="button">Booster gratuito</button>
@@ -1595,16 +1604,24 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
   var screenA = $('#screen-album'), albumGrid = $('#album-grid'), viewAlbum = null;
   var albumBar = $('#albumbar'), pillC = $('#pill-c'), pillB = $('#pill-b'), openAlbumBtn = $('#open-album'), bsAlbum = $('#bs-album');
   var alCount = $('#al-count'), alBar = $('#al-bar'), alProg = $('#al-progress'), alNote = $('#al-note');
-  var liteBtn = $('#al-lite');
+  var liteBtns = [].slice.call(document.querySelectorAll('.litebtn'));
   var LITE_KEY = 'cartas-meteoritos-holo-lite';
   function readLite() { try { return localStorage.getItem(LITE_KEY) === '1'; } catch (_) { return false; } }
   function setLite(on, save) {
     document.documentElement.dataset.holo = on ? 'lite' : 'full';
-    liteBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    liteBtn.textContent = on ? 'Modo leve: ligado (brilho parado)' : 'Modo leve: desligado';
+    liteBtns.forEach(function (b) {
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.textContent = on ? 'Modo leve: ligado (menos animação)' : 'Modo leve: desligado';
+    });
     if (save) { try { localStorage.setItem(LITE_KEY, on ? '1' : '0'); } catch (_) {} }
   }
-  liteBtn.addEventListener('click', function () { var on = liteBtn.getAttribute('aria-pressed') !== 'true'; setLite(on, true); sayB(on ? 'Modo leve ligado: o brilho das cartas fica parado.' : 'Modo leve desligado: o brilho das cartas se move.'); });
+  liteBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var on = b.getAttribute('aria-pressed') !== 'true'; setLite(on, true);
+      window.dispatchEvent(new Event('litechange'));
+      say(on ? 'Modo leve ligado: brilho parado, céu e cartas com menos animação.' : 'Modo leve desligado: animações completas.');
+    });
+  });
   setLite(readLite(), false);
   var alCode = $('#al-code'), alPaste = $('#al-paste'), alMsg = $('#al-msg'), alReset = $('#al-reset');
   $('#al-total').textContent = String(N);
@@ -1677,7 +1694,6 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
     if (!storageOk) note += ' Este navegador não deixa salvar dados: o álbum vale só enquanto a página estiver aberta. Use o código abaixo para guardá-lo.';
     alNote.textContent = note;
     alCode.value = albumCode();
-    liteBtn.hidden = Object.keys(album.holo).length === 0 && Object.keys(album.gold).length === 0;
     alTools.hidden = n === 0;
     alShown.textContent = order.length === 0 ? 'Nenhuma carta combina com esse filtro.' : (order.length === N ? '' : 'Mostrando ' + order.length + ' de ' + N + ' vagas.');
     renderDaily();
@@ -2793,6 +2809,7 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
   var TINTS = ['255,255,255', '190,210,255', '255,228,190'];
   var DEPTH = [0.25, 0.55, 1];
 
+  function isLite() { return document.documentElement.dataset.holo === 'lite'; }
   function seed() {
     var n = Math.round(Math.min(460, Math.max(140, innerWidth * innerHeight / 5200)));
     stars = [];
@@ -2808,7 +2825,7 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
     }
   }
   function resize() {
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var dpr = Math.min(window.devicePixelRatio || 1, isLite() ? 1.5 : 2);
     W = innerWidth; H = innerHeight;
     sky.width = Math.round(W * dpr); sky.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -2851,7 +2868,7 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
   function frame(t) {
     if (!animate) { running = false; return; }
     if (!stage.hidden) { requestAnimationFrame(frame); return; }
-    if (t - lastDraw < 30) { requestAnimationFrame(frame); return; }
+    if (t - lastDraw < (isLite() ? (curScreen === 'colecao' ? 42 : 100) : 30)) { requestAnimationFrame(frame); return; }
     lastDraw = t;
     px += (tx - px) * 0.06; py += (ty - py) * 0.06;
     draw(t);
@@ -2861,6 +2878,19 @@ html[data-holo="lite"] .album-grid .holo.h2 b, html[data-holo="lite"] .shop-grid
 
   seed(); resize(); startSky();
   window.addEventListener('resize', resize);
+  /* modo leve: cartas do céu só flutuam enquanto aparecem na tela e sem carta aberta */
+  var cardIO = null;
+  function applyLiteCards() {
+    if (cardIO) { cardIO.disconnect(); cardIO = null; }
+    var th = document.querySelectorAll('.deck .thumb');
+    if (isLite() && window.IntersectionObserver) {
+      cardIO = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.style.animationPlayState = e.isIntersecting ? '' : 'paused'; }); }, { rootMargin: '120px' });
+      Array.prototype.forEach.call(th, function (t) { cardIO.observe(t); });
+    } else Array.prototype.forEach.call(th, function (t) { t.style.animationPlayState = ''; });
+  }
+  window.addEventListener('litechange', function () { resize(); applyLiteCards(); });
+  applyLiteCards();
+  new MutationObserver(function () { document.documentElement.classList.toggle('stage-open', !stage.hidden); }).observe(stage, { attributes: true, attributeFilter: ['hidden'] });
   window.addEventListener('pointermove', function (e) {
     if (e.pointerType === 'touch') return;
     tx = (e.clientX / (W || 1) - 0.5) * 2; ty = (e.clientY / (H || 1) - 0.5) * 2;
